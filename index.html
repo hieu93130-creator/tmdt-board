@@ -1192,12 +1192,16 @@
       </div>
 
       <div class="msec">
-        <h3>3. Đồng bộ dữ liệu nhóm (Firebase Realtime Database - Miễn phí)</h3>
+        <h3>3. Đồng bộ dữ liệu nhóm (Google Sheets / Firebase)</h3>
         <p class="help">
-          Mặc định dữ liệu lưu trên trình duyệt. Để <strong>cả nhóm dùng chung 1 link và cập nhật tức thì</strong>, hãy dán link Firebase Realtime Database (VD: <code>https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app</code>).
+          Trang đã kết nối sẵn với <strong>Google Sheets Apps Script</strong> để mọi người mở link đều thấy và sửa chung dữ liệu. Bạn có thể mở bảng tính trực tiếp hoặc đổi sang link Apps Script / Firebase khác nếu cần.
         </p>
+        <div class="row-flex" style="margin-bottom:8px">
+          <a class="btn sm" href="https://docs.google.com/spreadsheets/d/1oNHklVd1Kr8UUSnm1s1R6USMLcO3IletZac2kVEuwos/edit?gid=0#gid=0" target="_blank" rel="noopener" style="text-decoration:none">Mở Google Sheet dữ liệu ↗</a>
+          <button id="syncNowBtn" class="btn sm" type="button">Tải lại từ Sheet</button>
+        </div>
         <div class="row-flex">
-          <input id="fbUrl" class="inp" type="url" placeholder="https://...firebasedatabase.app" />
+          <input id="fbUrl" class="inp" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
           <button id="saveFb" class="btn pri" type="button">Kết nối</button>
           <button id="clearFb" class="btn danger" type="button">Ngắt</button>
         </div>
@@ -1230,6 +1234,7 @@
     const STORAGE_KEY = "tmdt_kanban_v1";
     const LOCAL_CFG_KEY = "tmdt_kanban_local_cfg_v1";
     const PIN_SESSION_KEY = "tmdt_kanban_pin_ok";
+    const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbxBFMxNl30Za6uRnBX_jUUnuoVKXfQ4gAxgdGRA789E3WbsSOmF_Tr1Tl3DswLjJ38/exec";
 
     const PALETTE = [
       "#2447d6", "#0b8a5f", "#c2410c", "#7e3ff2",
@@ -1398,9 +1403,14 @@
 
     function loadLocalCfg() {
       try {
-        return JSON.parse(localStorage.getItem(LOCAL_CFG_KEY)) || { theme: "auto", fbUrl: "" };
+        const parsed = JSON.parse(localStorage.getItem(LOCAL_CFG_KEY));
+        if (!parsed) return { theme: "auto", syncUrl: DEFAULT_SYNC_URL };
+        if (parsed.syncUrl === undefined) {
+          parsed.syncUrl = parsed.fbUrl || DEFAULT_SYNC_URL;
+        }
+        return parsed;
       } catch {
-        return { theme: "auto", fbUrl: "" };
+        return { theme: "auto", syncUrl: DEFAULT_SYNC_URL };
       }
     }
 
@@ -1423,6 +1433,16 @@
       }
     }
 
+    let isSaving = false;
+
+    function isAppsScriptUrl(url) {
+      return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test((url || "").trim());
+    }
+
+    function isFirebaseUrl(url) {
+      return /^https:\/\/.+\.(firebaseio\.com|firebasedatabase\.app)$/i.test(cleanFbUrl(url));
+    }
+
     function cleanFbUrl(url) {
       if (!url) return "";
       let u = url.trim().replace(/\/+$/, "");
@@ -1430,9 +1450,12 @@
       return u;
     }
 
-    function fbEndpoint() {
-      const base = cleanFbUrl(localCfg.fbUrl);
-      return base ? `${base}/tmdt_board_state.json` : "";
+    function activeSyncConfig() {
+      const raw = (localCfg.syncUrl || "").trim();
+      if (!raw || raw === "OFF") return null;
+      if (isAppsScriptUrl(raw)) return { type: "gsheet", url: raw, label: "Sheet" };
+      if (isFirebaseUrl(raw)) return { type: "firebase", url: `${cleanFbUrl(raw)}/tmdt_board_state.json`, label: "Firebase" };
+      return null;
     }
 
     function setSyncStatus(mode, text) {
@@ -1454,68 +1477,88 @@
 
     function persist() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      const ep = fbEndpoint();
-      if (!ep) {
+      const cfg = activeSyncConfig();
+      if (!cfg) {
         setSyncStatus("", "Lưu trên máy");
         return;
       }
       setSyncStatus("live", "Đang đồng bộ...");
       clearTimeout(syncTimer);
       syncTimer = setTimeout(async () => {
+        syncTimer = null;
+        isSaving = true;
         try {
           const payload = JSON.stringify(state);
-          const res = await fetch(ep, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: payload
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          let res;
+          if (cfg.type === "gsheet") {
+            res = await fetch(cfg.url, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: payload,
+              redirect: "follow"
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const out = await res.json();
+            if (!out || out.ok === false) throw new Error(out?.error || "Sheet save failed");
+          } else {
+            res = await fetch(cfg.url, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: payload
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          }
           lastRemoteJson = payload;
-          setSyncStatus("live", "Đồng bộ nhóm ✓");
+          setSyncStatus("live", `Đồng bộ ${cfg.label} ✓`);
         } catch (err) {
           setSyncStatus("err", "Lỗi đồng bộ");
-          showNote("Không ghi được lên Firebase (" + err.message + "). Kiểm tra lại URL hoặc Rules.");
+          showNote(`Không ghi được lên ${cfg.label} (${err.message}).`);
+        } finally {
+          isSaving = false;
         }
-      }, 250);
+      }, 300);
     }
 
     async function pullRemote(initial = false) {
-      const ep = fbEndpoint();
-      if (!ep) {
+      const cfg = activeSyncConfig();
+      if (!cfg) {
         setSyncStatus("", "Lưu trên máy");
         return;
       }
+      if (!initial && (syncTimer || isSaving)) return;
       try {
-        const res = await fetch(ep, { cache: "no-store" });
+        const res = await fetch(cfg.url, { cache: "no-store", redirect: "follow" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const rawRes = await res.json();
+        const data = cfg.type === "gsheet" ? (rawRes && rawRes.data) : rawRes;
         if (data && Array.isArray(data.members)) {
           data.tasks = Array.isArray(data.tasks) ? data.tasks : [];
           normalizeTasks(data.tasks);
           const json = JSON.stringify(data);
-          if (json !== lastRemoteJson) {
+          if (json !== lastRemoteJson && !syncTimer && !isSaving) {
             lastRemoteJson = json;
             state = data;
             localStorage.setItem(STORAGE_KEY, json);
             renderAll();
             checkPinGate();
           }
-          setSyncStatus("live", "Đồng bộ nhóm ✓");
+          setSyncStatus("live", `Đồng bộ ${cfg.label} ✓`);
         } else if (initial) {
-          // Initialize empty remote with current state
+          // Remote is empty on first run: push current local state up to Sheet/Firebase
           persist();
         }
       } catch (err) {
-        setSyncStatus("err", "Mất kết nối nhóm");
-        if (initial) showNote("Không đọc được từ Firebase: " + err.message);
+        setSyncStatus("err", `Mất kết nối ${cfg.label}`);
+        if (initial) showNote(`Không đọc được từ ${cfg.label}: ${err.message}`);
       }
     }
 
     function startPolling() {
       clearInterval(pollTimer);
-      if (fbEndpoint()) {
+      const cfg = activeSyncConfig();
+      if (cfg) {
         pullRemote(true);
-        pollTimer = setInterval(() => pullRemote(false), 6000);
+        pollTimer = setInterval(() => pullRemote(false), 8000);
       } else {
         setSyncStatus("", "Lưu trên máy");
       }
@@ -2099,7 +2142,7 @@
     function openSettings() {
       document.getElementById("setTitle").value = state.title || "";
       document.getElementById("setTheme").value = localCfg.theme || "auto";
-      document.getElementById("fbUrl").value = localCfg.fbUrl || "";
+      document.getElementById("fbUrl").value = (localCfg.syncUrl && localCfg.syncUrl !== "OFF") ? localCfg.syncUrl : "";
       document.getElementById("setPin").value = state.pin || "";
       renderSettingsMembers();
       document.getElementById("settingsModal").classList.add("open");
@@ -2249,20 +2292,25 @@
       renderAll();
     }
 
+    document.getElementById("syncNowBtn").addEventListener("click", () => {
+      pullRemote(false);
+      showNote("Đang tải dữ liệu mới nhất từ Google Sheet...", true);
+    });
+
     document.getElementById("saveFb").addEventListener("click", () => {
-      const url = cleanFbUrl(document.getElementById("fbUrl").value);
-      if (!url || !/^https:\/\/.+\.firebaseio\.com$|^https:\/\/.+\.firebasedatabase\.app$/i.test(url)) {
-        alert("Vui lòng nhập đúng URL Firebase Realtime Database (đuôi .firebaseio.com hoặc .firebasedatabase.app).");
+      const raw = document.getElementById("fbUrl").value.trim();
+      if (!raw || (!isAppsScriptUrl(raw) && !isFirebaseUrl(raw))) {
+        alert("Vui lòng nhập đúng URL Google Apps Script (đuôi /exec) hoặc Firebase Realtime Database (.firebaseio.com / .firebasedatabase.app).");
         return;
       }
-      localCfg.fbUrl = url;
+      localCfg.syncUrl = raw;
       saveLocalCfg();
       startPolling();
-      showNote("Đã kết nối Firebase Realtime Database!", true);
+      showNote("Đã cập nhật kết nối đồng bộ nhóm!", true);
     });
 
     document.getElementById("clearFb").addEventListener("click", () => {
-      localCfg.fbUrl = "";
+      localCfg.syncUrl = "OFF";
       document.getElementById("fbUrl").value = "";
       saveLocalCfg();
       startPolling();
