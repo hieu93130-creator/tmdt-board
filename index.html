@@ -3,7 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>Bảng công việc TMĐT</title>
+  <title>Nhiệm vụ của Hiếu</title>
+  <meta name="description" content="Nhiệm vụ của Hiếu – Bảng quản lý công việc, theo dõi tiến độ tuần và hạn deadline." />
+  <meta property="og:title" content="Nhiệm vụ của Hiếu" />
+  <meta property="og:description" content="Bảng quản lý công việc, theo dõi tiến độ tuần và hạn deadline." />
+  <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1028,7 +1032,7 @@
   <!-- Optional PIN Lock Screen -->
   <div id="pinGate" aria-modal="true" role="dialog">
     <div class="pin-card">
-      <h2 id="pinTitle">Bảng công việc TMĐT</h2>
+      <h2 id="pinTitle">Nhiệm vụ của Hiếu</h2>
       <p>Nhập mã PIN nội bộ để truy cập bảng công việc nhóm</p>
       <form id="pinForm">
         <input id="pinInput" class="inp" type="password" inputmode="numeric" placeholder="Nhập mã PIN..." autocomplete="off" style="text-align:center;font-size:16px;letter-spacing:3px;margin-bottom:10px" />
@@ -1041,7 +1045,7 @@
   <main>
     <header>
       <div class="hleft">
-        <h1 id="boardTitle">Bảng công việc TMĐT</h1>
+        <h1 id="boardTitle">Nhiệm vụ của Hiếu</h1>
         <span id="syncBadge" class="sync-badge" title="Trạng thái lưu dữ liệu">
           <span class="sync-dot"></span>
           <span id="syncTxt">Lưu trên máy</span>
@@ -1325,7 +1329,7 @@
       const tPlus3 = toISO(addDays(new Date(), 3));
       const now = Date.now();
       return {
-        title: "Bảng công việc TMĐT",
+        title: "Nhiệm vụ của Hiếu",
         pin: "",
         members: [
           { name: "Hà",    color: PALETTE[0] },
@@ -1529,7 +1533,7 @@
 
     function checkPinGate() {
       const gate = document.getElementById("pinGate");
-      document.getElementById("pinTitle").textContent = state.title || "Bảng công việc TMĐT";
+      document.getElementById("pinTitle").textContent = state.title || "Nhiệm vụ của Hiếu";
       if (state.pin && sessionStorage.getItem(PIN_SESSION_KEY) !== state.pin) {
         gate.classList.add("open");
         setTimeout(() => document.getElementById("pinInput").focus(), 50);
@@ -1572,7 +1576,7 @@
 
     /* --- Rendering --- */
     function renderHeader() {
-      const title = state.title || "Bảng công việc TMĐT";
+      const title = state.title || "Nhiệm vụ của Hiếu";
       document.title = title;
       document.getElementById("boardTitle").textContent = title;
     }
@@ -2212,7 +2216,7 @@
     });
 
     document.getElementById("saveGeneral").addEventListener("click", () => {
-      state.title = document.getElementById("setTitle").value.trim() || "Bảng công việc TMĐT";
+      state.title = document.getElementById("setTitle").value.trim() || "Nhiệm vụ của Hiếu";
       localCfg.theme = document.getElementById("setTheme").value;
       saveLocalCfg();
       applyTheme();
