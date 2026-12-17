@@ -579,12 +579,127 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .av img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .av.av-lg {
+      width: 56px;
+      height: 56px;
+      font-size: 22px;
+      border: 2px solid var(--line);
     }
 
     .chip.as .av {
       width: 18px;
       height: 18px;
       font-size: 10px;
+    }
+
+    .profile-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      margin-bottom: 10px;
+    }
+
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-name {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .admin-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(217, 119, 6, 0.14);
+      color: #b45309;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .admin-tag {
+        background: rgba(251, 191, 36, 0.18);
+        color: #fbbf24;
+      }
+    }
+
+    :root[data-theme="dark"] .admin-tag {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fbbf24;
+    }
+
+    .admin-gate-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px dashed var(--line);
+    }
+
+    .admin-zone {
+      border-top: 2px solid var(--acc);
+      padding-top: 14px;
+      margin-top: 16px;
+    }
+
+    .admin-zone-h {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chk-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      margin: 8px 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-row input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--acc);
+    }
+
+    .mem-tag .av-cam {
+      font-size: 12px;
+      padding: 0 3px;
+      cursor: pointer;
+      opacity: 0.8;
+    }
+
+    .mem-tag .av-cam:hover {
+      opacity: 1;
+      color: var(--acc);
     }
 
     /* Week & Day filter bar */
@@ -1763,31 +1878,54 @@
   <div id="settingsModal" class="modal-bg" role="dialog" aria-modal="true" aria-label="Cài đặt bảng công việc">
     <div class="modal">
       <div class="modal-h">
-        <h2>Cài đặt &amp; App iOS</h2>
+        <h2>Cài đặt &amp; Hồ sơ cá nhân</h2>
         <button id="closeSettings" class="btn sm" type="button">Đóng</button>
       </div>
 
+      <!-- PERSONAL SETTINGS (Available to every team member on their own iPhone) -->
       <div class="msec">
-        <h3>1. Danh tính &amp; Thông báo trên iPhone</h3>
-        <p class="help">Chọn tên của bạn để hệ thống biết gửi thông báo cho ai khi trạng thái công việc thay đổi.</p>
+        <h3>1. Hồ sơ, Ảnh đại diện &amp; Giao diện của tôi</h3>
+        <div class="profile-box">
+          <span id="profileAvPreview" class="av av-lg" style="background:#566274">?</span>
+          <div class="profile-info">
+            <div class="profile-name">
+              <span id="profileNameLbl">Chưa chọn tên</span>
+              <span id="profileAdminTag" class="admin-tag" style="display:none">👑 Quản trị</span>
+            </div>
+            <div class="row-flex" style="gap:6px">
+              <label class="btn sm pri" style="display:inline-flex;align-items:center;gap:4px">
+                📷 Đổi ảnh đại diện
+                <input id="myAvatarFile" type="file" accept="image/*" style="display:none" />
+              </label>
+              <button id="removeMyAvatar" class="btn sm danger" type="button" style="display:none">Xóa ảnh</button>
+            </div>
+          </div>
+        </div>
         <div class="row-flex" style="margin-bottom:8px">
           <select id="setMe" class="inp"></select>
-          <select id="setNotifyMode" class="inp">
-            <option value="mine">Chỉ việc của tôi</option>
-            <option value="all">Cả nhóm (Quản lý)</option>
+          <select id="setTheme" class="inp" style="max-width:165px">
+            <option value="auto">Tự động Sáng/Tối</option>
+            <option value="light">Luôn Sáng</option>
+            <option value="dark">Luôn Tối</option>
           </select>
           <button id="saveMeBtn" class="btn pri" type="button">Lưu</button>
         </div>
-
-        <div id="settingsPushStatus" class="push-status-box"></div>
-
-        <p class="help">
-          <strong>Thông báo đẩy ngoài màn hình khóa iPhone (iOS 16.4+):</strong> Dán link Push Worker miễn phí (Cloudflare Worker trong thư mục <code>push-worker/</code>) rồi bấm <strong>Bật thông báo đẩy</strong>.
-        </p>
-        <div class="row-flex" style="margin-bottom:8px">
-          <input id="pushWorkerUrl" class="inp" type="url" placeholder="https://tmdt-push.ten-ban.workers.dev" />
-          <input id="pushSecret" class="inp" type="password" placeholder="Mã bảo mật Worker (nếu có)" style="max-width:190px" />
+        <div class="row-flex" style="justify-content:space-between">
+          <span class="help" style="margin:0">Cài đặt tên, ảnh đại diện &amp; giao diện riêng của bạn.</span>
+          <button id="lockNowBtn" class="btn sm danger" type="button">Khóa PIN</button>
         </div>
+      </div>
+
+      <div class="msec">
+        <h3>2. Thông báo trên iPhone</h3>
+        <div class="row-flex" style="margin-bottom:8px">
+          <select id="setNotifyMode" class="inp">
+            <option value="mine">Chỉ báo việc liên quan đến tôi</option>
+            <option value="all">Báo tất cả thay đổi cả nhóm (Quản lý)</option>
+          </select>
+          <button id="saveNotifyModeBtn" class="btn sm" type="button">Lưu</button>
+        </div>
+        <div id="settingsPushStatus" class="push-status-box"></div>
         <div class="row-flex">
           <button id="enablePushBtn" class="btn pri sm" type="button">🔔 Bật thông báo đẩy iPhone</button>
           <button id="testPushBtn" class="btn sm" type="button">Gửi thử thông báo</button>
@@ -1795,62 +1933,93 @@
         </div>
       </div>
 
-      <div class="msec">
-        <h3>2. Tên bảng &amp; Giao diện</h3>
-        <div class="row-flex">
-          <input id="setTitle" class="inp" type="text" maxlength="60" placeholder="Tên bảng công việc" />
-          <select id="setTheme" class="inp" style="max-width:155px">
-            <option value="auto">Tự động Sáng/Tối</option>
-            <option value="light">Luôn Sáng</option>
-            <option value="dark">Luôn Tối</option>
-          </select>
-          <button id="saveGeneral" class="btn pri" type="button">Lưu</button>
+      <!-- ADMIN UNLOCK GATE (Shown to regular members when Admin PIN is enabled) -->
+      <div id="adminGateSection" class="msec" style="display:none">
+        <div class="admin-gate-box">
+          <h3>🔐 Khu vực Quản trị (dành cho Hiếu)</h3>
+          <p class="help">Nhập Mã PIN Quản trị để mở quyền thêm/xóa thành viên, sửa/xóa công việc và cấu hình hệ thống.</p>
+          <div class="row-flex">
+            <input id="unlockAdminInput" class="inp" type="password" inputmode="numeric" placeholder="Nhập Mã PIN Quản trị..." autocomplete="off" />
+            <button id="unlockAdminBtn" class="btn pri" type="button">Mở quyền Quản trị</button>
+          </div>
+          <div id="adminUnlockErr" class="pin-err" style="text-align:left"></div>
         </div>
       </div>
 
-      <div class="msec">
-        <h3>3. Danh sách thành viên</h3>
-        <div id="memList" class="mem-list"></div>
-        <div class="row-flex">
-          <input id="newMem" class="inp" type="text" maxlength="25" placeholder="Nhập tên thành viên mới..." />
-          <button id="addMem" class="btn pri" type="button">Thêm người</button>
+      <!-- ADMIN ONLY SECTIONS -->
+      <div id="adminSections" class="admin-zone">
+        <div class="admin-zone-h">
+          <strong style="font-size:15px">👑 Khu vực Quản trị (Admin)</strong>
+          <button id="lockAdminBtn" class="btn sm danger" type="button" style="display:none">Tắt chế độ Quản trị</button>
         </div>
-      </div>
 
-      <div class="msec">
-        <h3>4. Đồng bộ dữ liệu nhóm (Google Sheets / Firebase)</h3>
-        <p class="help">
-          App đồng bộ trực tiếp với <strong>Google Sheets Apps Script</strong> hiện tại của team Luna để Web và App iPhone dùng chung 1 nguồn dữ liệu.
-        </p>
-        <div class="row-flex" style="margin-bottom:8px">
-          <a class="btn sm" href="https://docs.google.com/spreadsheets/d/1oNHklVd1Kr8UUSnm1s1R6USMLcO3IletZac2kVEuwos/edit?gid=0#gid=0" target="_blank" rel="noopener" style="text-decoration:none">Mở Google Sheet dữ liệu ↗</a>
-          <button id="syncNowBtn" class="btn sm" type="button">Tải lại từ Sheet</button>
-        </div>
-        <div class="row-flex">
-          <input id="fbUrl" class="inp" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-          <button id="saveFb" class="btn pri" type="button">Kết nối</button>
-          <button id="clearFb" class="btn danger" type="button">Ngắt</button>
-        </div>
-      </div>
-
-      <div class="msec">
-        <h3>5. Mã PIN bảo vệ (tùy chọn)</h3>
-        <p class="help">Trên iPhone, sau khi mở khóa 1 lần app sẽ tự nhớ để bạn không phải nhập lại mỗi lần mở. Bấm <strong>Khóa ngay</strong> nếu muốn đăng xuất PIN.</p>
-        <div class="row-flex">
-          <input id="setPin" class="inp" type="text" maxlength="16" placeholder="Để trống = không khóa PIN" />
-          <button id="savePin" class="btn pri" type="button">Lưu PIN</button>
-          <button id="lockNowBtn" class="btn sm danger" type="button">Khóa ngay</button>
-        </div>
-      </div>
-
-      <div class="msec">
-        <h3>6. Sao lưu &amp; Khôi phục dữ liệu</h3>
-        <div class="row-flex">
-          <button id="expJson" class="btn" type="button">Tải file sao lưu (.json)</button>
-          <label class="btn" style="display:inline-flex;align-items:center">
-            Nhập file (.json)
-            <input id="impJson" type="file" accept="application/json" style="display:none" />
+        <div class="msec" style="border-top:none;padding-top:0;margin-top:0">
+          <h3>3. Phân quyền Quản trị &amp; Mã PIN Admin</h3>
+          <p class="help">Đặt <strong>Mã PIN Quản trị</strong> riêng cho Hiếu: nhân viên vẫn nhận/hoàn thành việc &amp; đổi ảnh đại diện, nhưng không xóa được việc và không sửa được cài đặt nhóm. Để trống = không khóa quyền Quản trị.</p>
+          <div class="row-flex" style="margin-bottom:6px">
+            <input id="setAdminPin" class="inp" type="text" maxlength="16" placeholder="Ví dụ: 8888 (để trống = tắt)" />
+            <button id="saveAdminPinBtn" class="btn pri" type="button">Lưu PIN Admin</button>
+          </div>
+          <label class="chk-row">
+            <input id="allowMemberCreateChk" type="checkbox" checked />
+            <span>Cho phép nhân viên tự tạo công việc mới</span>
           </label>
+        </div>
+
+        <div class="msec">
+          <h3>4. Tên bảng công việc</h3>
+          <div class="row-flex">
+            <input id="setTitle" class="inp" type="text" maxlength="60" placeholder="Tên bảng công việc" />
+            <button id="saveGeneral" class="btn pri" type="button">Lưu tên</button>
+          </div>
+        </div>
+
+        <div class="msec">
+          <h3>5. Quản lý thành viên &amp; Ảnh đại diện nhóm</h3>
+          <p class="help">Bấm biểu tượng 📷 cạnh tên bất kỳ thành viên nào để đổi ảnh đại diện cho họ.</p>
+          <div id="memList" class="mem-list"></div>
+          <input id="adminAvatarFile" type="file" accept="image/*" style="display:none" />
+          <div class="row-flex">
+            <input id="newMem" class="inp" type="text" maxlength="25" placeholder="Nhập tên thành viên mới..." />
+            <button id="addMem" class="btn pri" type="button">Thêm người</button>
+          </div>
+        </div>
+
+        <div class="msec">
+          <h3>6. Đồng bộ Google Sheets &amp; Push Worker</h3>
+          <div class="row-flex" style="margin-bottom:8px">
+            <a class="btn sm" href="https://docs.google.com/spreadsheets/d/1oNHklVd1Kr8UUSnm1s1R6USMLcO3IletZac2kVEuwos/edit?gid=0#gid=0" target="_blank" rel="noopener" style="text-decoration:none">Mở Google Sheet dữ liệu ↗</a>
+            <button id="syncNowBtn" class="btn sm" type="button">Tải lại từ Sheet</button>
+          </div>
+          <div class="row-flex" style="margin-bottom:8px">
+            <input id="fbUrl" class="inp" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+            <button id="saveFb" class="btn pri" type="button">Kết nối</button>
+            <button id="clearFb" class="btn danger" type="button">Ngắt</button>
+          </div>
+          <div class="row-flex">
+            <input id="pushWorkerUrl" class="inp" type="url" placeholder="https://tmdt-board-push.teamluna-tmdt.workers.dev" />
+            <input id="pushSecret" class="inp" type="password" placeholder="Secret Worker (tùy chọn)" style="max-width:170px" />
+          </div>
+        </div>
+
+        <div class="msec">
+          <h3>7. Mã PIN truy cập chung của nhóm</h3>
+          <p class="help">Mã PIN chung để thành viên nhóm vào bảng (để trống = không khóa PIN nhóm).</p>
+          <div class="row-flex">
+            <input id="setPin" class="inp" type="text" maxlength="16" placeholder="Để trống = không khóa PIN" />
+            <button id="savePin" class="btn pri" type="button">Lưu PIN nhóm</button>
+          </div>
+        </div>
+
+        <div class="msec">
+          <h3>8. Sao lưu &amp; Khôi phục dữ liệu</h3>
+          <div class="row-flex">
+            <button id="expJson" class="btn" type="button">Tải file sao lưu (.json)</button>
+            <label class="btn" style="display:inline-flex;align-items:center">
+              Nhập file (.json)
+              <input id="impJson" type="file" accept="application/json" style="display:none" />
+            </label>
+          </div>
         </div>
       </div>
     </div>
@@ -1862,6 +2031,7 @@
     const LOCAL_CFG_KEY = "tmdt_kanban_local_cfg_v1";
     const NOTIF_STORAGE_KEY = "tmdt_kanban_notifs_v1";
     const PIN_LOCAL_KEY = "tmdt_kanban_pin_ok_v2";
+    const ADMIN_LOCAL_KEY = "tmdt_kanban_admin_ok_v1";
     const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbxBFMxNl30Za6uRnBX_jUUnuoVKXfQ4gAxgdGRA789E3WbsSOmF_Tr1Tl3DswLjJ38/exec";
     const DEFAULT_PUSH_WORKER_URL = "https://tmdt-board-push.teamluna-tmdt.workers.dev";
 
@@ -2661,6 +2831,70 @@
       }
     }
 
+    function isAdmin() {
+      if (!state.adminPin) return true;
+      return localStorage.getItem(ADMIN_LOCAL_KEY) === state.adminPin;
+    }
+
+    function canCreateTask() {
+      return isAdmin() || state.allowMemberCreate !== false;
+    }
+
+    function renderAvHtml(m, extraClass = "") {
+      const cls = extraClass ? `av ${extraClass}` : "av";
+      if (m && m.avatar) {
+        return `<span class="${cls}" style="background:${esc(m.color || "#566274")}"><img src="${esc(m.avatar)}" alt="${esc(m.name || "")}" /></span>`;
+      }
+      return `<span class="${cls}" style="background:${esc(m?.color || "#566274")}">${esc(initialLetter(m?.name || "?"))}</span>`;
+    }
+
+    function applyAvEl(el, m) {
+      if (!el) return;
+      el.style.background = m?.color || "#566274";
+      if (m && m.avatar) {
+        el.innerHTML = `<img src="${esc(m.avatar)}" alt="${esc(m.name || "")}" />`;
+      } else {
+        el.textContent = initialLetter(m?.name || "?");
+      }
+    }
+
+    /* Compress uploaded iPhone/desktop photo to crisp 128x128 square JPEG (~6-9KB) */
+    function compressAvatarFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Không đọc được file ảnh"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Định dạng ảnh không hợp lệ"));
+          img.onload = () => {
+            const size = 128;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateMemberAvatar(memberName, dataUrl) {
+      const idx = state.members.findIndex(m => m.name === memberName);
+      if (idx < 0) return;
+      if (dataUrl) state.members[idx].avatar = dataUrl;
+      else delete state.members[idx].avatar;
+      persist();
+      renderSettingsProfile();
+      renderSettingsMembers();
+      renderAll();
+    }
+
     /* --- Helpers --- */
     const esc = s => String(s ?? "")
       .replace(/&/g, "&amp;")
@@ -2743,16 +2977,29 @@
 
       const meAv = document.getElementById("meAv");
       const meTxt = document.getElementById("meTxt");
+      const adminActive = isAdmin();
       if (localCfg.me) {
         const m = memberObj(localCfg.me);
-        meAv.textContent = initialLetter(m.name);
-        meAv.style.background = m.color;
-        meTxt.textContent = m.name;
+        applyAvEl(meAv, m);
+        meTxt.textContent = (state.adminPin && adminActive) ? `${m.name} 👑` : m.name;
       } else {
-        meAv.textContent = "?";
-        meAv.style.background = "#566274";
+        applyAvEl(meAv, { name: "?", color: "#566274" });
         meTxt.textContent = "Chọn tên bạn";
       }
+
+      // Enforce Admin-only UI visibility
+      const tbBtn = document.getElementById("tb");
+      if (tbBtn) tbBtn.style.display = adminActive ? "" : "none";
+      if (!adminActive) {
+        document.getElementById("edPanel").classList.remove("open");
+      }
+      const allowAdd = canCreateTask();
+      const createPanel = document.getElementById("createPanel");
+      if (createPanel && !window.matchMedia("(max-width: 860px)").matches) {
+        createPanel.style.display = allowAdd ? "" : "none";
+      }
+      const addTabBtn = document.querySelector('#iosTabBar .tbar-btn[data-tab="add"]');
+      if (addTabBtn) addTabBtn.style.opacity = allowAdd ? "1" : "0.38";
 
       // Show onboarding identity selector if user hasn't picked who they are yet
       const idPrompt = document.getElementById("idPrompt");
@@ -2761,7 +3008,7 @@
         const box = document.getElementById("idPromptChips");
         box.innerHTML = state.members.map(m => `
           <button type="button" class="chip" data-pick-me="${esc(m.name)}">
-            <span class="av" style="background:${esc(m.color)}">${esc(initialLetter(m.name))}</span>
+            ${renderAvHtml(m)}
             <span>${esc(m.name)}</span>
           </button>
         `).join("");
@@ -2827,7 +3074,7 @@
       el.innerHTML = state.members.map(m => {
         const on = selectedSet.has(m.name) ? " on" : "";
         return `<button type="button" class="chip${on}" data-m="${esc(m.name)}">
-          <span class="av" style="background:${esc(m.color)}">${esc(initialLetter(m.name))}</span>
+          ${renderAvHtml(m)}
           <span>${esc(m.name)}</span>
         </button>`;
       }).join("");
@@ -2912,7 +3159,7 @@
 
         return `<div class="dr">
           <div class="dr-name">
-            <span class="av" style="background:${esc(m.color)}">${esc(initialLetter(m.name))}</span>
+            ${renderAvHtml(m)}
             <span>${esc(m.name)}</span>
           </div>
           <div class="bar" title="${mDone} xong / ${mDoing} đang làm / ${mTotal} tổng">
@@ -2962,7 +3209,7 @@
       state.members.forEach(m => {
         const rem = scoped.filter(t => t.status !== "done" && (t.assignees || []).includes(m.name)).length;
         html += `<button type="button" class="chip${activeMember === m.name ? " on" : ""}" data-fm="${esc(m.name)}">
-          <span class="av" style="background:${esc(m.color)}">${esc(initialLetter(m.name))}</span>
+          ${renderAvHtml(m)}
           <span>${esc(m.name)}</span>
           <span class="cnt">${rem}</span>
         </button>`;
@@ -3071,12 +3318,13 @@
           : list.map(t => {
               const pr = PRIORITIES[t.priority] || PRIORITIES.must;
               const isOverdue = t.deadline && t.status !== "done" && t.deadline < today;
-              const isInl = inlineEditId === t.id;
+              const adminCanEdit = isAdmin();
+              const isInl = adminCanEdit && inlineEditId === t.id;
 
               const chips = (t.assignees && t.assignees.length)
                 ? t.assignees.map(n => {
                     const m = memberObj(n);
-                    return `<span class="chip as"><span class="av" style="background:${esc(m.color)}">${esc(initialLetter(m.name))}</span>${esc(m.name)}</span>`;
+                    return `<span class="chip as">${renderAvHtml(m)}${esc(m.name)}</span>`;
                   }).join("")
                 : `<span class="dt-tag">Chưa phân công</span>`;
 
@@ -3090,7 +3338,7 @@
                 const memBtns = state.members.map(m => {
                   const on = (t.assignees || []).includes(m.name) ? " on" : "";
                   return `<button type="button" class="chip${on}" data-tg="${esc(t.id)}" data-m="${esc(m.name)}">
-                    <span class="av" style="background:${esc(m.color)}">${esc(initialLetter(m.name))}</span>${esc(m.name)}
+                    ${renderAvHtml(m)}${esc(m.name)}
                   </button>`;
                 }).join("");
 
@@ -3118,7 +3366,7 @@
               return `<article class="card ${col.id}" draggable="${isInl ? "false" : "true"}" data-id="${esc(t.id)}" data-status="${col.id}">
                 <div class="card-top">
                   <div class="card-title">${esc(t.title)}</div>
-                  <button type="button" class="btn sm" data-edit="${esc(t.id)}">${isInl ? "Xong" : "Sửa"}</button>
+                  ${adminCanEdit ? `<button type="button" class="btn sm" data-edit="${esc(t.id)}">${isInl ? "Xong" : "Sửa"}</button>` : ""}
                 </div>
                 <div class="card-meta">
                   <span class="pr ${esc(t.priority)}">${esc(pr.label)}</span>
@@ -3130,7 +3378,7 @@
                 <div class="stamp">${stamps.join(" · ")}</div>
                 <div class="card-foot">
                   <button type="button" class="move-btn" data-move="${esc(t.id)}" data-next="${col.next}">${col.action}</button>
-                  <button type="button" class="btn sm danger" data-del="${esc(t.id)}">Xóa</button>
+                  ${adminCanEdit ? `<button type="button" class="btn sm danger" data-del="${esc(t.id)}">Xóa</button>` : ""}
                 </div>
               </article>`;
             }).join("");
@@ -3334,6 +3582,10 @@
     }
 
     function deleteTask(id) {
+      if (!isAdmin()) {
+        showNote("Chỉ Quản trị mới được xóa công việc.");
+        return;
+      }
       const t = state.tasks.find(x => x.id === id);
       if (!t) return;
       if (!confirm(`Xóa công việc "${t.title}"?`)) return;
@@ -3405,17 +3657,60 @@
     }
 
     /* --- Settings Modal --- */
+    let adminAvatarTarget = "";
+
+    function renderSettingsProfile() {
+      const avEl = document.getElementById("profileAvPreview");
+      const nameLbl = document.getElementById("profileNameLbl");
+      const adminTag = document.getElementById("profileAdminTag");
+      const rmBtn = document.getElementById("removeMyAvatar");
+      const adminActive = isAdmin();
+      if (adminTag) adminTag.style.display = (state.adminPin && adminActive) ? "inline-flex" : "none";
+
+      if (localCfg.me) {
+        const m = memberObj(localCfg.me);
+        applyAvEl(avEl, m);
+        nameLbl.textContent = m.name;
+        if (rmBtn) rmBtn.style.display = m.avatar ? "inline-block" : "none";
+      } else {
+        applyAvEl(avEl, { name: "?", color: "#566274" });
+        nameLbl.textContent = "Chưa chọn tên";
+        if (rmBtn) rmBtn.style.display = "none";
+      }
+
+      // Show/hide Admin sections based on Admin PIN
+      const adminSec = document.getElementById("adminSections");
+      const adminGate = document.getElementById("adminGateSection");
+      const lockAdminBtn = document.getElementById("lockAdminBtn");
+      if (adminActive) {
+        if (adminSec) adminSec.style.display = "block";
+        if (adminGate) adminGate.style.display = "none";
+        if (lockAdminBtn) lockAdminBtn.style.display = state.adminPin ? "inline-block" : "none";
+      } else {
+        if (adminSec) adminSec.style.display = "none";
+        if (adminGate) adminGate.style.display = "block";
+      }
+    }
+
     function renderSettingsMembers() {
       const el = document.getElementById("memList");
       el.innerHTML = state.members.map((m, idx) => `
         <span class="mem-tag">
-          <span class="av" style="background:${esc(m.color)}">${esc(initialLetter(m.name))}</span>
+          ${renderAvHtml(m)}
           <span>${esc(m.name)}</span>
+          <button type="button" class="av-cam" data-av-for="${esc(m.name)}" title="Đổi ảnh đại diện cho ${esc(m.name)}">📷</button>
           <button type="button" data-rm="${idx}" title="Xóa thành viên">×</button>
         </span>
       `).join("");
+      el.querySelectorAll("button[data-av-for]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          adminAvatarTarget = btn.dataset.avFor;
+          document.getElementById("adminAvatarFile").click();
+        });
+      });
       el.querySelectorAll("button[data-rm]").forEach(btn => {
         btn.addEventListener("click", () => {
+          if (!isAdmin()) return;
           const idx = Number(btn.dataset.rm);
           const name = state.members[idx]?.name;
           if (!name) return;
@@ -3444,7 +3739,12 @@
       document.getElementById("pushSecret").value = localCfg.pushSecret || "";
       document.getElementById("fbUrl").value = (localCfg.syncUrl && localCfg.syncUrl !== "OFF") ? localCfg.syncUrl : "";
       document.getElementById("setPin").value = state.pin || "";
+      document.getElementById("setAdminPin").value = state.adminPin || "";
+      document.getElementById("allowMemberCreateChk").checked = state.allowMemberCreate !== false;
+      document.getElementById("unlockAdminInput").value = "";
+      document.getElementById("adminUnlockErr").textContent = "";
       renderSettingsMembers();
+      renderSettingsProfile();
       renderPushStatus();
       document.getElementById("settingsModal").classList.add("open");
     }
@@ -3454,7 +3754,13 @@
 
     // Mobile Bottom Tab Bar
     document.querySelectorAll("#iosTabBar .tbar-btn").forEach(btn => {
-      btn.addEventListener("click", () => setMobileTab(btn.dataset.tab));
+      btn.addEventListener("click", () => {
+        if (btn.dataset.tab === "add" && !canCreateTask()) {
+          showNote("Chế độ hiện tại chỉ cho phép Quản trị giao việc mới.");
+          return;
+        }
+        setMobileTab(btn.dataset.tab);
+      });
     });
 
     // Mobile Segmented Column Switcher
@@ -3503,6 +3809,10 @@
     // Create task
     document.getElementById("f").addEventListener("submit", e => {
       e.preventDefault();
+      if (!canCreateTask()) {
+        showNote("Chỉ Quản trị mới được tạo công việc mới.");
+        return;
+      }
       const title = document.getElementById("nt").value.trim();
       if (!title) return;
       const assignedDate = sanitizeISO(document.getElementById("nday").value, todayISO()) || todayISO();
@@ -3621,11 +3931,113 @@
 
     document.getElementById("saveMeBtn").addEventListener("click", () => {
       localCfg.me = document.getElementById("setMe").value;
+      localCfg.theme = document.getElementById("setTheme").value;
+      saveLocalCfg();
+      applyTheme();
+      renderHeader();
+      renderSettingsProfile();
+      renderPushStatus();
+      showNote(localCfg.me ? `Đã lưu hồ sơ: ${localCfg.me}.` : "Đã lưu giao diện.", true);
+    });
+
+    document.getElementById("saveNotifyModeBtn").addEventListener("click", () => {
       localCfg.notifyMode = document.getElementById("setNotifyMode").value;
       saveLocalCfg();
-      renderHeader();
       renderPushStatus();
-      showNote(localCfg.me ? `Đã lưu danh tính: ${localCfg.me}.` : "Đã xóa danh tính.", true);
+      if (localCfg.pushEnabled) {
+        enablePushSubscription();
+      } else {
+        showNote("Đã lưu phạm vi thông báo.", true);
+      }
+    });
+
+    // Personal Avatar upload (from iPhone Photo Library / Camera)
+    document.getElementById("myAvatarFile").addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      const targetName = document.getElementById("setMe").value || localCfg.me;
+      if (!targetName) {
+        alert("Vui lòng chọn tên của bạn trước khi đổi ảnh đại diện.");
+        return;
+      }
+      if (targetName !== localCfg.me) {
+        localCfg.me = targetName;
+        saveLocalCfg();
+      }
+      try {
+        showNote("Đang nén và cập nhật ảnh đại diện...", true);
+        const dataUrl = await compressAvatarFile(file);
+        updateMemberAvatar(targetName, dataUrl);
+        showNote(`✅ Đã cập nhật ảnh đại diện cho ${targetName}!`, true);
+      } catch (err) {
+        alert("Không đổi được ảnh: " + err.message);
+      }
+    });
+
+    document.getElementById("removeMyAvatar").addEventListener("click", () => {
+      if (!localCfg.me) return;
+      if (!confirm(`Xóa ảnh đại diện của ${localCfg.me} và dùng lại chữ cái?`)) return;
+      updateMemberAvatar(localCfg.me, "");
+      showNote("Đã xóa ảnh đại diện.", true);
+    });
+
+    // Admin Avatar upload for any team member
+    document.getElementById("adminAvatarFile").addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file || !adminAvatarTarget || !isAdmin()) return;
+      try {
+        showNote(`Đang cập nhật ảnh đại diện cho ${adminAvatarTarget}...`, true);
+        const dataUrl = await compressAvatarFile(file);
+        updateMemberAvatar(adminAvatarTarget, dataUrl);
+        showNote(`✅ Đã đổi ảnh đại diện cho ${adminAvatarTarget}!`, true);
+      } catch (err) {
+        alert("Không đổi được ảnh: " + err.message);
+      }
+      adminAvatarTarget = "";
+    });
+
+    // Admin PIN unlock / lock / save
+    document.getElementById("unlockAdminBtn").addEventListener("click", () => {
+      const val = document.getElementById("unlockAdminInput").value.trim();
+      if (val && val === state.adminPin) {
+        localStorage.setItem(ADMIN_LOCAL_KEY, val);
+        document.getElementById("adminUnlockErr").textContent = "";
+        document.getElementById("unlockAdminInput").value = "";
+        renderSettingsProfile();
+        renderAll();
+        showNote("👑 Đã mở quyền Quản trị trên thiết bị này!", true);
+      } else {
+        document.getElementById("adminUnlockErr").textContent = "Mã PIN Quản trị chưa đúng.";
+      }
+    });
+
+    document.getElementById("saveAdminPinBtn").addEventListener("click", () => {
+      if (!isAdmin()) return;
+      const pin = document.getElementById("setAdminPin").value.trim();
+      state.adminPin = pin;
+      if (pin) localStorage.setItem(ADMIN_LOCAL_KEY, pin);
+      else localStorage.removeItem(ADMIN_LOCAL_KEY);
+      persist();
+      renderSettingsProfile();
+      renderAll();
+      showNote(pin ? "👑 Đã bật khóa Quản trị! Các thành viên khác sẽ chỉ thấy cài đặt cá nhân." : "Đã tắt khóa Quản trị.", true);
+    });
+
+    document.getElementById("lockAdminBtn").addEventListener("click", () => {
+      localStorage.removeItem(ADMIN_LOCAL_KEY);
+      renderSettingsProfile();
+      renderAll();
+      showNote("Đã tắt chế độ Quản trị trên máy này.", true);
+    });
+
+    document.getElementById("allowMemberCreateChk").addEventListener("change", e => {
+      if (!isAdmin()) return;
+      state.allowMemberCreate = !!e.target.checked;
+      persist();
+      renderAll();
+      showNote(state.allowMemberCreate ? "Nhân viên được phép tự thêm công việc mới." : "Đã chuyển sang chế độ chỉ Quản trị được tạo việc mới.", true);
     });
 
     document.getElementById("enablePushBtn").addEventListener("click", enablePushSubscription);
@@ -3633,13 +4045,11 @@
     document.getElementById("disablePushBtn").addEventListener("click", disablePushSubscription);
 
     document.getElementById("saveGeneral").addEventListener("click", () => {
+      if (!isAdmin()) return;
       state.title = document.getElementById("setTitle").value.trim() || "Công Việc TMDT";
-      localCfg.theme = document.getElementById("setTheme").value;
-      saveLocalCfg();
-      applyTheme();
       persist();
       renderAll();
-      showNote("Đã cập nhật tên bảng và giao diện.", true);
+      showNote("Đã cập nhật tên bảng công việc.", true);
     });
 
     document.getElementById("addMem").addEventListener("click", addNewMember);

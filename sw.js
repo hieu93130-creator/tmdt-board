@@ -1,5 +1,5 @@
 /* Service Worker for TMDT Board iOS PWA (Caching + Web Push Notifications) */
-const CACHE_NAME = "tmdt-board-pwa-v2";
+const CACHE_NAME = "tmdt-board-pwa-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
