@@ -3,11 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>Nhiệm vụ của Hiếu</title>
-  <meta name="description" content="Nhiệm vụ của Hiếu – Bảng quản lý công việc, theo dõi tiến độ tuần và hạn deadline." />
-  <meta property="og:title" content="Nhiệm vụ của Hiếu" />
-  <meta property="og:description" content="Bảng quản lý công việc, theo dõi tiến độ tuần và hạn deadline." />
+  <title>Công Việc TMDT – Team Luna</title>
+  <meta name="description" content="Bảng quản lý công việc nhóm TMĐT, theo dõi tiến độ tuần, hạn deadline và thông báo thay đổi trạng thái trên iOS." />
+  <meta property="og:title" content="Công Việc TMDT – Team Luna" />
+  <meta property="og:description" content="Bảng quản lý công việc nhóm TMĐT chuẩn App iOS." />
   <meta property="og:type" content="website" />
+
+  <!-- iOS PWA / Home Screen App Meta -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Team Luna" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <meta name="theme-color" content="#eef1f5" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#10161e" media="(prefers-color-scheme: dark)" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -28,7 +40,9 @@
       --doing: #2447d6;
       --todo: #94a3b8;
       --shadow: 0 1px 2px rgba(22, 32, 44, 0.06);
+      --glass: rgba(255, 255, 255, 0.86);
       --radius: 12px;
+      --tabbar-h: 66px;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -48,6 +62,7 @@
         --doing: #6f8cff;
         --todo: #64748b;
         --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        --glass: rgba(24, 33, 44, 0.88);
       }
     }
 
@@ -67,10 +82,16 @@
       --doing: #6f8cff;
       --todo: #64748b;
       --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --glass: rgba(24, 33, 44, 0.88);
     }
 
     * {
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      overscroll-behavior-y: contain;
     }
 
     body {
@@ -84,7 +105,7 @@
     main {
       max-width: 1180px;
       margin: 0 auto;
-      padding: calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(44px + env(safe-area-inset-bottom));
     }
 
     button, input, select {
@@ -101,7 +122,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       margin-bottom: 14px;
     }
@@ -115,7 +136,7 @@
 
     h1 {
       margin: 0;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
@@ -162,6 +183,50 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .me-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px 5px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .me-pill:hover {
+      border-color: var(--acc);
+    }
+
+    .bell-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-dot {
+      display: none;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #e03131;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .badge-dot.show {
+      display: inline-flex;
     }
 
     .btn {
@@ -195,6 +260,12 @@
       border-color: var(--acc-hover);
     }
 
+    .btn.ok {
+      background: var(--ok);
+      color: #fff;
+      border-color: var(--ok);
+    }
+
     .btn.sm {
       padding: 5px 10px;
       font-size: 13px;
@@ -208,6 +279,131 @@
     .btn.danger:hover {
       border-color: var(--bad);
       background: rgba(201, 42, 42, 0.06);
+    }
+
+    /* iOS Install Banner & Identity Onboarding */
+    .ios-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(36, 71, 214, 0.12), rgba(22, 163, 74, 0.1));
+      border: 1px solid rgba(36, 71, 214, 0.28);
+      font-size: 13.5px;
+    }
+
+    .ios-banner.show {
+      display: flex;
+    }
+
+    .ios-banner strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 14px;
+    }
+
+    .ios-banner .ib-txt {
+      flex: 1;
+      line-height: 1.4;
+    }
+
+    .id-prompt {
+      display: none;
+      background: var(--card);
+      border: 1.5px solid var(--acc);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .id-prompt.show {
+      display: block;
+    }
+
+    .id-prompt-h {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .id-prompt-h strong {
+      font-size: 14.5px;
+    }
+
+    .id-prompt p {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: var(--mute);
+    }
+
+    /* Live iOS Top Toast */
+    #iosToast {
+      position: fixed;
+      top: calc(10px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translate(-50%, -140%);
+      width: min(420px, calc(100vw - 24px));
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #iosToast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .toast-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--acc);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .toast-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .toast-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .toast-msg {
+      font-size: 13px;
+      color: var(--mute);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
     }
 
     /* Alert note */
@@ -434,7 +630,12 @@
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 4px;
-      scrollbar-width: thin;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .dtabs::-webkit-scrollbar, .chips::-webkit-scrollbar {
+      display: none;
     }
 
     .dtab {
@@ -471,6 +672,43 @@
 
     .dtab.on .cnt {
       color: rgba(255, 255, 255, 0.85);
+    }
+
+    /* Mobile Segmented Column Switcher */
+    .mob-seg {
+      display: none;
+      background: var(--panel);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .mob-seg button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--mute);
+      padding: 8px 6px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .mob-seg button.on {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .swipe-hint {
+      display: none;
+      font-size: 12px;
+      color: var(--mute);
+      margin-bottom: 10px;
+      text-align: center;
     }
 
     /* Dashboard */
@@ -540,7 +778,7 @@
       background: var(--card);
       border-radius: 10px;
       padding: 10px 14px;
-      min-width: 118px;
+      min-width: 100px;
       flex: 1;
       max-width: 170px;
       border-left: 4px solid var(--todo);
@@ -694,7 +932,7 @@
     /* Task Card */
     .card {
       background: var(--card);
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 12px;
       border-left: 4px solid var(--todo);
       box-shadow: var(--shadow);
@@ -702,7 +940,16 @@
       flex-direction: column;
       gap: 8px;
       cursor: grab;
-      transition: transform 0.1s, opacity 0.15s;
+      transition: transform 0.18s ease, opacity 0.15s, box-shadow 0.2s;
+      touch-action: pan-y;
+    }
+
+    .card.swiping {
+      transition: none;
+    }
+
+    .card.highlight {
+      box-shadow: 0 0 0 3px var(--acc), 0 8px 20px rgba(36, 71, 214, 0.22);
     }
 
     .card:active {
@@ -790,8 +1037,8 @@
 
     .card-foot .move-btn {
       flex: 1;
-      padding: 7px 10px;
-      border-radius: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
       border: 1px solid var(--line);
       background: var(--bg);
       color: var(--ink);
@@ -839,7 +1086,7 @@
     }
 
     .dl-quick button {
-      padding: 3px 8px;
+      padding: 4px 9px;
       font-size: 11.5px;
       font-weight: 600;
       border-radius: 6px;
@@ -853,6 +1100,105 @@
       color: var(--acc);
     }
 
+    /* Notification Center Section */
+    #notifView {
+      display: none;
+    }
+
+    #notifView.open {
+      display: block;
+    }
+
+    .notif-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .notif-head h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .notif-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notif-item {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .notif-item.unread {
+      border-left: 4px solid var(--acc);
+      background: linear-gradient(90deg, var(--acc-soft), var(--card) 22%);
+    }
+
+    .notif-item:hover {
+      border-color: var(--acc);
+    }
+
+    .notif-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--panel);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .notif-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .notif-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .notif-sub {
+      font-size: 12.5px;
+      color: var(--mute);
+    }
+
+    .notif-time {
+      font-size: 11.5px;
+      color: var(--mute);
+      white-space: nowrap;
+    }
+
+    .push-status-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .push-status-box.ok {
+      border-color: rgba(22, 163, 74, 0.4);
+      background: rgba(22, 163, 74, 0.08);
+    }
+
     /* Settings & PIN Modals */
     .modal-bg {
       position: fixed;
@@ -862,8 +1208,9 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 100;
-      backdrop-filter: blur(2px);
+      z-index: 150;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
     }
 
     .modal-bg.open {
@@ -873,10 +1220,10 @@
     .modal {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 18px;
       width: 100%;
       max-width: 560px;
-      max-height: 90vh;
+      max-height: 88vh;
       overflow-y: auto;
       padding: 20px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
@@ -967,7 +1314,7 @@
       position: fixed;
       inset: 0;
       background: var(--bg);
-      z-index: 200;
+      z-index: 250;
       display: none;
       align-items: center;
       justify-content: center;
@@ -981,7 +1328,7 @@
     .pin-card {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 24px;
       width: 100%;
       max-width: 360px;
@@ -1007,35 +1354,209 @@
       min-height: 18px;
     }
 
-    /* Responsive */
+    /* iOS Bottom Tab Bar (Mobile Only) */
+    #iosTabBar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 120;
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--line);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .tbar-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--mute);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 2px;
+      border-radius: 10px;
+      font-size: 10.5px;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+
+    .tbar-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tbar-btn.on {
+      color: var(--acc);
+    }
+
+    .tbar-btn.add-pill .tbar-ico {
+      width: 36px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--acc);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tbar-btn .tbar-badge {
+      position: absolute;
+      top: 1px;
+      right: calc(50% - 19px);
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #e03131;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tbar-btn .tbar-badge.show {
+      display: flex;
+    }
+
+    /* Responsive iOS Mobile App Mode */
     @media (max-width: 860px) {
+      main {
+        padding: calc(12px + env(safe-area-inset-top)) 12px calc(var(--tabbar-h) + 26px + env(safe-area-inset-bottom));
+      }
+
+      /* Prevent iOS Safari auto-zoom on form focus */
+      .inp, select.inp {
+        font-size: 16px;
+        height: 44px;
+      }
+
+      h1 {
+        font-size: 18px;
+      }
+
+      .desktop-only {
+        display: none !important;
+      }
+
+      #iosTabBar {
+        display: grid;
+      }
+
+      .mob-seg {
+        display: flex;
+      }
+
+      .swipe-hint {
+        display: block;
+      }
+
       .fgrid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+
       .fgrid .field:first-child,
       .fgrid .btn.pri {
         grid-column: 1 / -1;
       }
+
       .drows {
         grid-template-columns: 1fr;
       }
+
       .board {
         grid-template-columns: 1fr;
       }
+
       .dr {
         grid-template-columns: 96px 1fr 112px;
+      }
+
+      /* Mobile tab switching visibility */
+      body[data-mob-tab="board"] #createPanel,
+      body[data-mob-tab="board"] #dash,
+      body[data-mob-tab="board"] #notifView {
+        display: none !important;
+      }
+
+      body[data-mob-tab="dash"] #createPanel,
+      body[data-mob-tab="dash"] #chips,
+      body[data-mob-tab="dash"] #board,
+      body[data-mob-tab="dash"] #mobSeg,
+      body[data-mob-tab="dash"] #swipeHint,
+      body[data-mob-tab="dash"] #notifView {
+        display: none !important;
+      }
+
+      body[data-mob-tab="add"] #wk,
+      body[data-mob-tab="add"] #dash,
+      body[data-mob-tab="add"] #chips,
+      body[data-mob-tab="add"] #board,
+      body[data-mob-tab="add"] #mobSeg,
+      body[data-mob-tab="add"] #swipeHint,
+      body[data-mob-tab="add"] #notifView {
+        display: none !important;
+      }
+
+      body[data-mob-tab="notif"] #createPanel,
+      body[data-mob-tab="notif"] #wk,
+      body[data-mob-tab="notif"] #dash,
+      body[data-mob-tab="notif"] #chips,
+      body[data-mob-tab="notif"] #board,
+      body[data-mob-tab="notif"] #mobSeg,
+      body[data-mob-tab="notif"] #swipeHint {
+        display: none !important;
+      }
+
+      body[data-mob-tab="notif"] #notifView {
+        display: block !important;
+      }
+
+      .modal-bg {
+        align-items: flex-end;
+        padding: 0;
+      }
+
+      .modal {
+        border-radius: 20px 20px 0 0;
+        max-height: 90vh;
+        padding-bottom: calc(20px + env(safe-area-inset-bottom));
       }
     }
   </style>
 </head>
-<body>
+<body data-mob-tab="board">
+  <!-- Live Slide-down iOS Notification Banner -->
+  <div id="iosToast" role="status" aria-live="polite">
+    <div class="toast-ico" id="toastIco">🔔</div>
+    <div class="toast-body">
+      <div class="toast-title" id="toastTitle">Thông báo công việc</div>
+      <div class="toast-msg" id="toastMsg"></div>
+    </div>
+  </div>
+
   <!-- Optional PIN Lock Screen -->
   <div id="pinGate" aria-modal="true" role="dialog">
     <div class="pin-card">
-      <h2 id="pinTitle">Nhiệm vụ của Hiếu</h2>
+      <h2 id="pinTitle">Công Việc TMDT – Team Luna</h2>
       <p>Nhập mã PIN nội bộ để truy cập bảng công việc nhóm</p>
       <form id="pinForm">
-        <input id="pinInput" class="inp" type="password" inputmode="numeric" placeholder="Nhập mã PIN..." autocomplete="off" style="text-align:center;font-size:16px;letter-spacing:3px;margin-bottom:10px" />
+        <input id="pinInput" class="inp" type="password" inputmode="numeric" placeholder="Nhập mã PIN..." autocomplete="off" style="text-align:center;font-size:18px;letter-spacing:4px;margin-bottom:10px" />
         <button class="btn pri" type="submit" style="width:100%">Mở khóa</button>
         <div id="pinErr" class="pin-err"></div>
       </form>
@@ -1045,19 +1566,60 @@
   <main>
     <header>
       <div class="hleft">
-        <h1 id="boardTitle">Nhiệm vụ của Hiếu</h1>
-        <span id="syncBadge" class="sync-badge" title="Trạng thái lưu dữ liệu">
+        <h1 id="boardTitle">Công Việc TMDT</h1>
+        <span id="syncBadge" class="sync-badge" title="Trạng thái đồng bộ dữ liệu">
           <span class="sync-dot"></span>
           <span id="syncTxt">Lưu trên máy</span>
         </span>
       </div>
       <div class="hacts">
-        <button id="tb" class="btn" type="button">Sửa lại công việc</button>
-        <button id="settingsBtn" class="btn" type="button">Cài đặt &amp; Nhóm</button>
+        <button id="meBtn" class="me-pill" type="button" title="Chọn tên của bạn để nhận thông báo">
+          <span class="av" id="meAv" style="background:#566274">?</span>
+          <span id="meTxt">Chọn tên bạn</span>
+        </button>
+        <button id="notifDeskBtn" class="btn bell-btn desktop-only" type="button">
+          <span>🔔 Thông báo</span>
+          <span id="deskBadge" class="badge-dot">0</span>
+        </button>
+        <button id="tb" class="btn desktop-only" type="button">Sửa lại công việc</button>
+        <button id="settingsBtn" class="btn desktop-only" type="button">Cài đặt &amp; Nhóm</button>
       </div>
     </header>
 
+    <!-- Smart iOS Home Screen Install Guide (only shows in iOS Safari when not installed) -->
+    <div id="iosInstallBanner" class="ios-banner" role="region" aria-label="Hướng dẫn cài App lên iPhone">
+      <div class="ib-txt">
+        <strong>📲 Cài thành App iPhone &amp; bật thông báo đẩy</strong>
+        Bấm nút <strong>Chia sẻ (⬆)</strong> ở thanh dưới Safari → chọn <strong>"Thêm vào Màn hình chính"</strong>, sau đó mở app từ màn hình chính để nhận thông báo khi việc thay đổi.
+      </div>
+      <button id="dismissIosBanner" class="btn sm" type="button">Ẩn</button>
+    </div>
+
+    <!-- First-time "Who am I?" Prompt -->
+    <div id="idPrompt" class="id-prompt">
+      <div class="id-prompt-h">
+        <strong>👋 Bạn là thành viên nào trong nhóm?</strong>
+        <button id="closeIdPrompt" class="btn sm" type="button">Để sau</button>
+      </div>
+      <p>Chọn đúng tên của bạn để app tự động gửi thông báo khi có việc mới giao cho bạn hoặc khi trạng thái công việc thay đổi.</p>
+      <div id="idPromptChips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    </div>
+
     <p id="note" role="status" aria-live="polite"></p>
+
+    <!-- In-App Notification Center -->
+    <section id="notifView" class="panel" aria-label="Trung tâm thông báo">
+      <div class="notif-head">
+        <h2>🔔 Thông báo thay đổi công việc</h2>
+        <div class="row-flex">
+          <button id="quickPushBtn" class="btn sm pri" type="button">Bật Push iPhone</button>
+          <button id="markAllReadBtn" class="btn sm" type="button">Đánh dấu đã đọc</button>
+          <button id="closeNotifDesk" class="btn sm desktop-only" type="button">Đóng</button>
+        </div>
+      </div>
+      <div id="notifPushHint" class="push-status-box"></div>
+      <div id="notifList" class="notif-list"></div>
+    </section>
 
     <!-- Collapsible Task Editor -->
     <section id="edPanel" class="panel ed" aria-label="Sửa lại công việc">
@@ -1105,12 +1667,12 @@
     </section>
 
     <!-- Create Task Form -->
-    <section class="panel" aria-label="Thêm công việc mới">
+    <section id="createPanel" class="panel" aria-label="Thêm công việc mới">
       <form id="f">
         <div class="fgrid">
           <div class="field">
             <label for="nt" class="sr-only" style="display:none">Việc cần làm</label>
-            <input id="nt" class="inp" type="text" maxlength="120" placeholder="Việc cần làm" required />
+            <input id="nt" class="inp" type="text" maxlength="120" placeholder="Việc cần làm..." required />
           </div>
           <div class="field">
             <select id="np" class="inp" aria-label="Mức ưu tiên">
@@ -1146,7 +1708,7 @@
           <button id="nextWk" class="btn icon" type="button" title="Tuần sau" aria-label="Tuần sau">›</button>
           <button id="todayWk" class="btn sm" type="button" style="display:none">Tuần này</button>
         </div>
-        <button id="exportCsv" class="btn pri" type="button">Tải báo cáo tuần</button>
+        <button id="exportCsv" class="btn pri sm" type="button">Tải báo cáo tuần</button>
       </div>
       <div id="dtabs" class="dtabs"></div>
     </section>
@@ -1157,20 +1719,84 @@
     <!-- Member Filter Chips -->
     <div id="chips" class="chips" role="group" aria-label="Lọc theo thành viên"></div>
 
+    <!-- Mobile Kanban Column Switcher -->
+    <div id="mobSeg" class="mob-seg" role="tablist" aria-label="Lọc cột trạng thái">
+      <button type="button" class="on" data-mcol="all">Tất cả</button>
+      <button type="button" data-mcol="todo">Cần làm</button>
+      <button type="button" data-mcol="doing">Đang làm</button>
+      <button type="button" data-mcol="done">Đã xong</button>
+    </div>
+    <div id="swipeHint" class="swipe-hint">💡 Mẹo iOS: Vuốt phải thẻ việc để chuyển trạng thái nhanh</div>
+
     <!-- 3-Column Kanban Board -->
     <section id="board" class="board" aria-label="Bảng Kanban công việc"></section>
   </main>
+
+  <!-- iOS Bottom Tab Bar -->
+  <nav id="iosTabBar" aria-label="Điều hướng chính">
+    <button type="button" class="tbar-btn on" data-tab="board">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>
+      <span>Bảng việc</span>
+    </button>
+    <button type="button" class="tbar-btn" data-tab="dash">
+      <svg viewBox="0 0 24 24"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+      <span>Tổng quan</span>
+    </button>
+    <button type="button" class="tbar-btn add-pill" data-tab="add">
+      <span class="tbar-ico">
+        <svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      </span>
+      <span>Thêm việc</span>
+    </button>
+    <button type="button" class="tbar-btn" data-tab="notif">
+      <span id="mobBadge" class="tbar-badge">0</span>
+      <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span>Thông báo</span>
+    </button>
+    <button type="button" class="tbar-btn" data-tab="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+      <span>Cài đặt</span>
+    </button>
+  </nav>
 
   <!-- Settings & Team Management Modal -->
   <div id="settingsModal" class="modal-bg" role="dialog" aria-modal="true" aria-label="Cài đặt bảng công việc">
     <div class="modal">
       <div class="modal-h">
-        <h2>Cài đặt &amp; Quản lý nhóm</h2>
+        <h2>Cài đặt &amp; App iOS</h2>
         <button id="closeSettings" class="btn sm" type="button">Đóng</button>
       </div>
 
       <div class="msec">
-        <h3>1. Tên bảng &amp; Giao diện</h3>
+        <h3>1. Danh tính &amp; Thông báo trên iPhone</h3>
+        <p class="help">Chọn tên của bạn để hệ thống biết gửi thông báo cho ai khi trạng thái công việc thay đổi.</p>
+        <div class="row-flex" style="margin-bottom:8px">
+          <select id="setMe" class="inp"></select>
+          <select id="setNotifyMode" class="inp">
+            <option value="mine">Chỉ việc của tôi</option>
+            <option value="all">Cả nhóm (Quản lý)</option>
+          </select>
+          <button id="saveMeBtn" class="btn pri" type="button">Lưu</button>
+        </div>
+
+        <div id="settingsPushStatus" class="push-status-box"></div>
+
+        <p class="help">
+          <strong>Thông báo đẩy ngoài màn hình khóa iPhone (iOS 16.4+):</strong> Dán link Push Worker miễn phí (Cloudflare Worker trong thư mục <code>push-worker/</code>) rồi bấm <strong>Bật thông báo đẩy</strong>.
+        </p>
+        <div class="row-flex" style="margin-bottom:8px">
+          <input id="pushWorkerUrl" class="inp" type="url" placeholder="https://tmdt-push.ten-ban.workers.dev" />
+          <input id="pushSecret" class="inp" type="password" placeholder="Mã bảo mật Worker (nếu có)" style="max-width:190px" />
+        </div>
+        <div class="row-flex">
+          <button id="enablePushBtn" class="btn pri sm" type="button">🔔 Bật thông báo đẩy iPhone</button>
+          <button id="testPushBtn" class="btn sm" type="button">Gửi thử thông báo</button>
+          <button id="disablePushBtn" class="btn sm danger" type="button">Tắt Push</button>
+        </div>
+      </div>
+
+      <div class="msec">
+        <h3>2. Tên bảng &amp; Giao diện</h3>
         <div class="row-flex">
           <input id="setTitle" class="inp" type="text" maxlength="60" placeholder="Tên bảng công việc" />
           <select id="setTheme" class="inp" style="max-width:155px">
@@ -1183,7 +1809,7 @@
       </div>
 
       <div class="msec">
-        <h3>2. Danh sách thành viên</h3>
+        <h3>3. Danh sách thành viên</h3>
         <div id="memList" class="mem-list"></div>
         <div class="row-flex">
           <input id="newMem" class="inp" type="text" maxlength="25" placeholder="Nhập tên thành viên mới..." />
@@ -1192,9 +1818,9 @@
       </div>
 
       <div class="msec">
-        <h3>3. Đồng bộ dữ liệu nhóm (Google Sheets / Firebase)</h3>
+        <h3>4. Đồng bộ dữ liệu nhóm (Google Sheets / Firebase)</h3>
         <p class="help">
-          Trang đã kết nối sẵn với <strong>Google Sheets Apps Script</strong> để mọi người mở link đều thấy và sửa chung dữ liệu. Bạn có thể mở bảng tính trực tiếp hoặc đổi sang link Apps Script / Firebase khác nếu cần.
+          App đồng bộ trực tiếp với <strong>Google Sheets Apps Script</strong> hiện tại của team Luna để Web và App iPhone dùng chung 1 nguồn dữ liệu.
         </p>
         <div class="row-flex" style="margin-bottom:8px">
           <a class="btn sm" href="https://docs.google.com/spreadsheets/d/1oNHklVd1Kr8UUSnm1s1R6USMLcO3IletZac2kVEuwos/edit?gid=0#gid=0" target="_blank" rel="noopener" style="text-decoration:none">Mở Google Sheet dữ liệu ↗</a>
@@ -1208,16 +1834,17 @@
       </div>
 
       <div class="msec">
-        <h3>4. Mã PIN bảo vệ (tùy chọn)</h3>
-        <p class="help">Nếu bật mã PIN, người mở link cần nhập đúng mã PIN để xem và chỉnh sửa bảng. Để trống và bấm Lưu để tắt.</p>
+        <h3>5. Mã PIN bảo vệ (tùy chọn)</h3>
+        <p class="help">Trên iPhone, sau khi mở khóa 1 lần app sẽ tự nhớ để bạn không phải nhập lại mỗi lần mở. Bấm <strong>Khóa ngay</strong> nếu muốn đăng xuất PIN.</p>
         <div class="row-flex">
           <input id="setPin" class="inp" type="text" maxlength="16" placeholder="Để trống = không khóa PIN" />
           <button id="savePin" class="btn pri" type="button">Lưu PIN</button>
+          <button id="lockNowBtn" class="btn sm danger" type="button">Khóa ngay</button>
         </div>
       </div>
 
       <div class="msec">
-        <h3>5. Sao lưu &amp; Khôi phục dữ liệu</h3>
+        <h3>6. Sao lưu &amp; Khôi phục dữ liệu</h3>
         <div class="row-flex">
           <button id="expJson" class="btn" type="button">Tải file sao lưu (.json)</button>
           <label class="btn" style="display:inline-flex;align-items:center">
@@ -1233,8 +1860,10 @@
   (() => {
     const STORAGE_KEY = "tmdt_kanban_v1";
     const LOCAL_CFG_KEY = "tmdt_kanban_local_cfg_v1";
-    const PIN_SESSION_KEY = "tmdt_kanban_pin_ok";
+    const NOTIF_STORAGE_KEY = "tmdt_kanban_notifs_v1";
+    const PIN_LOCAL_KEY = "tmdt_kanban_pin_ok_v2";
     const DEFAULT_SYNC_URL = "https://script.google.com/macros/s/AKfycbxBFMxNl30Za6uRnBX_jUUnuoVKXfQ4gAxgdGRA789E3WbsSOmF_Tr1Tl3DswLjJ38/exec";
+    const DEFAULT_PUSH_WORKER_URL = "https://tmdt-board-push.teamluna-tmdt.workers.dev";
 
     const PALETTE = [
       "#2447d6", "#0b8a5f", "#c2410c", "#7e3ff2",
@@ -1249,10 +1878,12 @@
       chill:  { label: "Chill",          order: 3 }
     };
 
+    const STATUS_LABEL = { todo: "Cần làm", doing: "Đang làm", done: "Hoàn thành" };
+
     const COLS = [
-      { id: "todo",  label: "Cần làm",    action: "Nhận việc", next: "doing" },
-      { id: "doing", label: "Đang làm",   action: "Đã xong",   next: "done"  },
-      { id: "done",  label: "Hoàn thành", action: "Mở lại",    next: "todo"  }
+      { id: "todo",  label: "Cần làm",    action: "Nhận việc", next: "doing", prev: null },
+      { id: "doing", label: "Đang làm",   action: "Đã xong",   next: "done",  prev: "todo" },
+      { id: "done",  label: "Hoàn thành", action: "Mở lại",    next: "todo",  prev: "doing" }
     ];
 
     const DAY_NAMES = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
@@ -1314,6 +1945,14 @@
       const d = new Date(ts);
       return `${pad(d.getHours())}:${pad(d.getMinutes())} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
     };
+    const fmtRelative = ts => {
+      if (!ts) return "";
+      const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diff < 60) return "Vừa xong";
+      if (diff < 3600) return `${Math.floor(diff / 60)} phút trước`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)} giờ trước`;
+      return fmtStamp(ts);
+    };
     const getMonday = d => {
       const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
       const day = x.getDay();
@@ -1328,71 +1967,54 @@
     };
     const todayISO = () => toISO(new Date());
 
+    /* --- Platform & PWA Detection --- */
+    const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const isStandalone = () =>
+      window.navigator.standalone === true ||
+      window.matchMedia("(display-mode: standalone)").matches;
+
     /* --- Default seed data --- */
     function defaultState() {
       const t = todayISO();
       const tPlus3 = toISO(addDays(new Date(), 3));
       const now = Date.now();
       return {
-        title: "Nhiệm vụ của Hiếu",
+        title: "Công Việc TMDT team Luna",
         pin: "",
         members: [
-          { name: "Hà",    color: PALETTE[0] },
-          { name: "Huyền", color: PALETTE[1] },
           { name: "Hiếu",  color: PALETTE[2] },
+          { name: "Nhung", color: PALETTE[1] },
           { name: "Duy",   color: PALETTE[3] },
-          { name: "Khải",  color: PALETTE[4] },
-          { name: "Giao",  color: PALETTE[5] },
-          { name: "Nhung", color: PALETTE[6] },
-          { name: "Thắm",  color: PALETTE[7] }
+          { name: "Giao",  color: PALETTE[0] }
         ],
         tasks: [
           {
             id: "seed-1",
-            title: "Đăng ký Hộ kinh doanh trực tuyến (mã ngành 4761)",
+            title: "Kiểm tra tiến độ đơn hàng & cập nhật tồn kho 3 sàn",
             priority: "urgent",
             assignedDate: t,
             deadline: tPlus3,
-            assignees: ["Hiếu", "Hà"],
+            assignees: ["Hiếu", "Nhung"],
             status: "doing",
             createdAt: now - 3600000,
             startedAt: now - 1800000,
             doneAt: null
-          },
-          {
-            id: "seed-2",
-            title: "In giấy ĐKHKD & mở tài khoản ngân hàng Hộ kinh doanh",
-            priority: "high",
-            assignedDate: t,
-            deadline: "",
-            assignees: ["Huyền"],
-            status: "todo",
-            createdAt: now - 2400000,
-            startedAt: null,
-            doneAt: null
-          },
-          {
-            id: "seed-3",
-            title: "Chuẩn bị hồ sơ CCCD & kê khai định danh trên Shopee Seller",
-            priority: "must",
-            assignedDate: t,
-            deadline: "",
-            assignees: ["Duy", "Khải"],
-            status: "done",
-            createdAt: now - 7200000,
-            startedAt: now - 5400000,
-            doneAt: now - 900000
           }
-        ]
+        ],
+        events: []
       };
     }
 
     /* --- State --- */
     let localCfg = loadLocalCfg();
     let state = loadLocalState();
+    let localNotifs = loadLocalNotifs();
     let activeMonday = getMonday(new Date());
-    let activeDay = "all";       // "all" or ISO date
-    let activeMember = "all";    // "all" or member name
+    let activeDay = "all";
+    let activeMember = "all";
+    let activeMobTab = "board";
+    let activeMobCol = "all";
     let selectedAssignees = new Set();
     let editAssignees = new Set();
     let inlineEditId = null;
@@ -1400,17 +2022,35 @@
     let syncTimer = null;
     let pollTimer = null;
     let lastRemoteJson = "";
+    let swReg = null;
+    let isSaving = false;
+    let hasRemoteSyncedOnce = false;
 
     function loadLocalCfg() {
+      const defaults = {
+        theme: "auto",
+        syncUrl: DEFAULT_SYNC_URL,
+        me: "",
+        notifyMode: "mine",
+        pushWorkerUrl: DEFAULT_PUSH_WORKER_URL,
+        pushSecret: "",
+        pushEnabled: false,
+        seenEventIds: [],
+        iosBannerDismissed: false,
+        idPromptDismissed: false
+      };
       try {
         const parsed = JSON.parse(localStorage.getItem(LOCAL_CFG_KEY));
-        if (!parsed) return { theme: "auto", syncUrl: DEFAULT_SYNC_URL };
+        if (!parsed) return defaults;
         if (parsed.syncUrl === undefined) {
           parsed.syncUrl = parsed.fbUrl || DEFAULT_SYNC_URL;
         }
-        return parsed;
+        if (!parsed.pushWorkerUrl) {
+          parsed.pushWorkerUrl = DEFAULT_PUSH_WORKER_URL;
+        }
+        return Object.assign(defaults, parsed);
       } catch {
-        return { theme: "auto", syncUrl: DEFAULT_SYNC_URL };
+        return defaults;
       }
     }
 
@@ -1424,6 +2064,7 @@
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed.members) || !Array.isArray(parsed.tasks)) return defaultState();
+        if (!Array.isArray(parsed.events)) parsed.events = [];
         if (normalizeTasks(parsed.tasks)) {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
         }
@@ -1433,23 +2074,444 @@
       }
     }
 
-    let isSaving = false;
+    function loadLocalNotifs() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(NOTIF_STORAGE_KEY));
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
 
+    function saveLocalNotifs() {
+      localNotifs = localNotifs.slice(0, 80);
+      localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(localNotifs));
+    }
+
+    /* --- Audio Chime & Toast --- */
+    function playChime() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(880, ctx.currentTime);
+        o.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.12);
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.28);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start();
+        o.stop(ctx.currentTime + 0.29);
+      } catch {}
+    }
+
+    let toastTimer = null;
+    let toastTaskId = "";
+    function showIosToast(title, msg, icon = "🔔", taskId = "") {
+      toastTaskId = taskId || "";
+      document.getElementById("toastIco").textContent = icon;
+      document.getElementById("toastTitle").textContent = title;
+      document.getElementById("toastMsg").textContent = msg;
+      const el = document.getElementById("iosToast");
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 5200);
+    }
+
+    document.getElementById("iosToast").addEventListener("click", () => {
+      document.getElementById("iosToast").classList.remove("show");
+      if (toastTaskId) focusTaskById(toastTaskId);
+    });
+
+    /* --- Notification Event Engine --- */
+    function formatEventCopy(ev) {
+      const actor = ev.actor || "Thành viên";
+      const title = ev.taskTitle || "Công việc";
+      if (ev.type === "status") {
+        const toLbl = STATUS_LABEL[ev.toStatus] || ev.toStatus;
+        const icon = ev.toStatus === "done" ? "✅" : (ev.toStatus === "doing" ? "⚡" : "📌");
+        return {
+          icon,
+          title: `Trạng thái việc thay đổi → ${toLbl}`,
+          body: `${actor} vừa chuyển "${title}" sang ${toLbl}.`
+        };
+      }
+      if (ev.type === "assign") {
+        return {
+          icon: "🆕",
+          title: "Bạn có công việc mới",
+          body: `${actor} vừa giao "${title}"${ev.deadline ? ` (Hạn ${fmtDM(ev.deadline)})` : ""}.`
+        };
+      }
+      return {
+        icon: "✏️",
+        title: "Công việc vừa được cập nhật",
+        body: `${actor} vừa cập nhật thông tin "${title}".`
+      };
+    }
+
+    function recordEvent(ev) {
+      state.events = Array.isArray(state.events) ? state.events : [];
+      const full = Object.assign({
+        id: "ev-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        ts: Date.now(),
+        actor: localCfg.me || "Thành viên"
+      }, ev);
+      state.events.unshift(full);
+      state.events = state.events.slice(0, 60);
+
+      // Mark our own event as already seen so we don't self-notify
+      localCfg.seenEventIds = [full.id, ...(localCfg.seenEventIds || [])].slice(0, 120);
+      saveLocalCfg();
+
+      // Trigger background Web Push Worker if configured
+      dispatchRemotePush(full);
+    }
+
+    function shouldNotifyMe(ev) {
+      if (!ev) return false;
+      if (localCfg.me && ev.actor && ev.actor === localCfg.me) return false;
+      if (localCfg.notifyMode === "all") return true;
+      if (!localCfg.me) return true;
+      const list = Array.isArray(ev.assignees) ? ev.assignees : [];
+      return list.includes(localCfg.me);
+    }
+
+    function pushLocalNotification(ev, fireAlert = true) {
+      const copy = formatEventCopy(ev);
+      const item = {
+        id: ev.id || ("n-" + Date.now() + Math.random()),
+        ts: ev.ts || Date.now(),
+        taskId: ev.taskId || "",
+        icon: copy.icon,
+        title: copy.title,
+        body: copy.body,
+        read: false
+      };
+      if (localNotifs.some(n => n.id === item.id)) return;
+      localNotifs.unshift(item);
+      saveLocalNotifs();
+      renderNotifications();
+      updateAppBadge();
+
+      if (fireAlert) {
+        showIosToast(copy.title, copy.body, copy.icon, item.taskId);
+        playChime();
+        // Also fire OS / PWA notification when granted
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+          const opts = {
+            body: copy.body,
+            icon: "./icons/icon-192.png",
+            badge: "./icons/badge-72.png",
+            tag: "tmdt-" + (item.taskId || item.id),
+            data: { taskId: item.taskId, url: "./" }
+          };
+          if (swReg && swReg.showNotification) {
+            swReg.showNotification(copy.title, opts).catch(() => {});
+          } else {
+            try { new Notification(copy.title, opts); } catch {}
+          }
+        }
+      }
+    }
+
+    function detectChangesAndNotify(prevState, nextState, isInitial) {
+      const seen = new Set(localCfg.seenEventIds || []);
+      const remoteEvents = Array.isArray(nextState.events) ? nextState.events : [];
+
+      if (isInitial) {
+        // Seed seenEventIds on first load so old history doesn't spam toasts
+        remoteEvents.forEach(ev => seen.add(ev.id));
+        localCfg.seenEventIds = Array.from(seen).slice(-120);
+        saveLocalCfg();
+        return;
+      }
+
+      const newEvents = [];
+      remoteEvents.forEach(ev => {
+        if (ev && ev.id && !seen.has(ev.id)) {
+          seen.add(ev.id);
+          newEvents.push(ev);
+        }
+      });
+
+      // Fallback task diff in case change came from an older web client without `events`
+      if (newEvents.length === 0 && prevState && Array.isArray(prevState.tasks)) {
+        const prevMap = new Map(prevState.tasks.map(t => [t.id, t]));
+        (nextState.tasks || []).forEach(nt => {
+          const ot = prevMap.get(nt.id);
+          if (!ot) {
+            newEvents.push({
+              id: "diff-new-" + nt.id + "-" + Date.now(),
+              ts: Date.now(),
+              actor: "Đồng đội",
+              type: "assign",
+              taskId: nt.id,
+              taskTitle: nt.title,
+              assignees: nt.assignees || [],
+              deadline: nt.deadline || ""
+            });
+          } else if (ot.status !== nt.status) {
+            newEvents.push({
+              id: "diff-st-" + nt.id + "-" + nt.status + "-" + Date.now(),
+              ts: Date.now(),
+              actor: "Đồng đội",
+              type: "status",
+              taskId: nt.id,
+              taskTitle: nt.title,
+              assignees: nt.assignees || [],
+              fromStatus: ot.status,
+              toStatus: nt.status
+            });
+          }
+        });
+      }
+
+      if (newEvents.length > 0) {
+        localCfg.seenEventIds = Array.from(seen).slice(-120);
+        saveLocalCfg();
+        newEvents.reverse().forEach(ev => {
+          if (shouldNotifyMe(ev)) {
+            pushLocalNotification(ev, true);
+          }
+        });
+      }
+    }
+
+    function updateAppBadge() {
+      const unread = localNotifs.filter(n => !n.read).length;
+      const deskB = document.getElementById("deskBadge");
+      const mobB = document.getElementById("mobBadge");
+      [deskB, mobB].forEach(el => {
+        if (!el) return;
+        el.textContent = unread > 99 ? "99+" : String(unread);
+        el.classList.toggle("show", unread > 0);
+      });
+      if ("setAppBadge" in navigator) {
+        if (unread > 0) navigator.setAppBadge(unread).catch(() => {});
+        else if ("clearAppBadge" in navigator) navigator.clearAppBadge().catch(() => {});
+      }
+    }
+
+    /* --- Web Push Subscription (iOS 16.4+ Lock-Screen Push) --- */
+    function urlBase64ToUint8Array(base64String) {
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const raw = atob(base64);
+      const out = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+      return out;
+    }
+
+    function cleanWorkerUrl(u) {
+      return (u || "").trim().replace(/\/+$/, "");
+    }
+
+    async function dispatchRemotePush(ev) {
+      const wUrl = cleanWorkerUrl(localCfg.pushWorkerUrl);
+      if (!wUrl) return;
+      const copy = formatEventCopy(ev);
+      const headers = { "Content-Type": "application/json" };
+      if (localCfg.pushSecret) headers["X-Push-Secret"] = localCfg.pushSecret;
+      try {
+        await fetch(`${wUrl}/notify`, {
+          method: "POST",
+          headers,
+          keepalive: true,
+          body: JSON.stringify({
+            actor: ev.actor || "",
+            assignees: ev.assignees || [],
+            title: copy.title,
+            body: copy.body,
+            taskId: ev.taskId || "",
+            tag: "tmdt-" + (ev.taskId || ev.id)
+          })
+        });
+      } catch {}
+    }
+
+    async function enablePushSubscription() {
+      if (!localCfg.me) {
+        alert("Vui lòng chọn tên của bạn ở mục 'Danh tính' trước khi bật thông báo.");
+        return;
+      }
+      if (isIOS() && !isStandalone()) {
+        alert("Trên iPhone, bạn cần cài trang này ra Màn hình chính trước (Bấm Chia sẻ ⬆ → Thêm vào Màn hình chính), sau đó mở app từ Màn hình chính rồi bấm lại nút này để bật thông báo đẩy iOS.");
+        return;
+      }
+      if (!("Notification" in window)) {
+        alert("Trình duyệt này chưa hỗ trợ thông báo.");
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") {
+        showNote("Bạn chưa cấp quyền thông báo. Vào Cài đặt iPhone → Thông báo để bật lại.");
+        renderPushStatus();
+        return;
+      }
+
+      const wUrl = cleanWorkerUrl(document.getElementById("pushWorkerUrl").value || localCfg.pushWorkerUrl);
+      const wSec = (document.getElementById("pushSecret").value || localCfg.pushSecret || "").trim();
+      localCfg.pushWorkerUrl = wUrl;
+      localCfg.pushSecret = wSec;
+
+      if (!wUrl) {
+        localCfg.pushEnabled = true;
+        saveLocalCfg();
+        renderPushStatus();
+        showNote("Đã bật thông báo khi mở app! (Để nhận thông báo cả khi đã đóng app trên màn hình khóa, hãy dán link Push Worker.)", true);
+        return;
+      }
+
+      if (!swReg || !("pushManager" in swReg)) {
+        showNote("Service Worker chưa sẵn sàng. Hãy tải lại app và thử lại.");
+        return;
+      }
+
+      try {
+        showNote("Đang kết nối máy chủ Push iOS...", true);
+        const keyRes = await fetch(`${wUrl}/vapid-public-key`);
+        if (!keyRes.ok) throw new Error(`HTTP ${keyRes.status}`);
+        const { publicKey } = await keyRes.json();
+        if (!publicKey) throw new Error("Worker chưa cấu hình VAPID_PUBLIC_KEY");
+
+        let sub = await swReg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await swReg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(publicKey)
+          });
+        }
+
+        const headers = { "Content-Type": "application/json" };
+        if (wSec) headers["X-Push-Secret"] = wSec;
+        const regRes = await fetch(`${wUrl}/subscribe`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            member: localCfg.me,
+            notifyMode: localCfg.notifyMode || "mine",
+            subscription: sub.toJSON()
+          })
+        });
+        if (!regRes.ok) throw new Error(`Subscribe HTTP ${regRes.status}`);
+
+        localCfg.pushEnabled = true;
+        saveLocalCfg();
+        renderPushStatus();
+        showNote(`✅ Đã bật thông báo đẩy iPhone cho ${localCfg.me}!`, true);
+      } catch (err) {
+        showNote(`Không bật được Push Worker: ${err.message}`);
+      }
+    }
+
+    async function disablePushSubscription() {
+      const wUrl = cleanWorkerUrl(localCfg.pushWorkerUrl);
+      try {
+        if (swReg && swReg.pushManager) {
+          const sub = await swReg.pushManager.getSubscription();
+          if (sub) {
+            if (wUrl) {
+              const headers = { "Content-Type": "application/json" };
+              if (localCfg.pushSecret) headers["X-Push-Secret"] = localCfg.pushSecret;
+              await fetch(`${wUrl}/unsubscribe`, {
+                method: "POST",
+                headers,
+                body: JSON.stringify({ endpoint: sub.endpoint })
+              }).catch(() => {});
+            }
+            await sub.unsubscribe();
+          }
+        }
+      } catch {}
+      localCfg.pushEnabled = false;
+      saveLocalCfg();
+      renderPushStatus();
+      showNote("Đã tắt thông báo đẩy trên thiết bị này.", true);
+    }
+
+    async function sendTestNotification() {
+      const wUrl = cleanWorkerUrl(document.getElementById("pushWorkerUrl").value || localCfg.pushWorkerUrl);
+      if (wUrl && localCfg.pushEnabled && localCfg.me) {
+        const headers = { "Content-Type": "application/json" };
+        if (localCfg.pushSecret) headers["X-Push-Secret"] = localCfg.pushSecret;
+        try {
+          const res = await fetch(`${wUrl}/notify`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              actor: "Hệ thống",
+              assignees: [localCfg.me],
+              title: "✅ Thử thông báo đẩy iPhone",
+              body: `Xin chào ${localCfg.me}! Thông báo thay đổi trạng thái việc đã hoạt động.`,
+              taskId: "",
+              tag: "tmdt-test-" + Date.now()
+            })
+          });
+          if (res.ok) {
+            showNote("Đã gửi Push thử qua Worker! Kiểm tra thanh thông báo iPhone.", true);
+            return;
+          }
+        } catch {}
+      }
+      pushLocalNotification({
+        id: "test-" + Date.now(),
+        ts: Date.now(),
+        actor: "Hệ thống",
+        type: "status",
+        taskId: state.tasks[0]?.id || "",
+        taskTitle: state.tasks[0]?.title || "Công việc mẫu",
+        toStatus: "done"
+      }, true);
+    }
+
+    function renderPushStatus() {
+      const perm = ("Notification" in window) ? Notification.permission : "unsupported";
+      const standalone = isStandalone();
+      const hasWorker = !!cleanWorkerUrl(localCfg.pushWorkerUrl);
+      let html = "";
+      let isOk = false;
+
+      if (!localCfg.me) {
+        html = "⚠️ <strong>Chưa chọn tên của bạn.</strong> Hãy chọn danh tính để nhận đúng thông báo việc của mình.";
+      } else if (isIOS() && !standalone) {
+        html = `📲 Bạn đang mở trên Safari. Để nhận thông báo đẩy trên iPhone (iOS 16.4+), hãy bấm <strong>Chia sẻ (⬆) → Thêm vào Màn hình chính</strong> rồi mở lại từ biểu tượng App.`;
+      } else if (perm === "granted" && hasWorker && localCfg.pushEnabled) {
+        isOk = true;
+        html = `✅ <strong>Đã bật Push iPhone (màn hình khóa)</strong> cho <strong>${esc(localCfg.me)}</strong> (${localCfg.notifyMode === "all" ? "Cả nhóm" : "Chỉ việc của tôi"}).`;
+      } else if (perm === "granted") {
+        isOk = true;
+        html = `🔔 <strong>Đã bật thông báo trực tiếp</strong> cho <strong>${esc(localCfg.me)}</strong>. Muốn nhận cả khi đóng hẳn app, hãy kết nối thêm Push Worker miễn phí bên dưới.`;
+      } else if (perm === "denied") {
+        html = "🚫 Quyền thông báo đang bị chặn. Hãy vào <strong>Cài đặt iPhone → Thông báo → Team Luna</strong> để cho phép.";
+      } else {
+        html = `💡 Danh tính hiện tại: <strong>${esc(localCfg.me)}</strong>. Bấm <strong>Bật thông báo đẩy iPhone</strong> để nhận tin ngay khi việc đổi trạng thái.`;
+      }
+
+      ["settingsPushStatus", "notifPushHint"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = html;
+        el.className = "push-status-box" + (isOk ? " ok" : "");
+      });
+    }
+
+    /* --- Sync Engine (100% compatible with existing Google Sheet Apps Script & Firebase) --- */
     function isAppsScriptUrl(url) {
       return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test((url || "").trim());
     }
-
     function isFirebaseUrl(url) {
       return /^https:\/\/.+\.(firebaseio\.com|firebasedatabase\.app)$/i.test(cleanFbUrl(url));
     }
-
     function cleanFbUrl(url) {
       if (!url) return "";
       let u = url.trim().replace(/\/+$/, "");
       if (u.endsWith(".json")) u = u.slice(0, -5);
       return u;
     }
-
     function activeSyncConfig() {
       const raw = (localCfg.syncUrl || "").trim();
       if (!raw || raw === "OFF") return null;
@@ -1533,18 +2595,24 @@
         const data = cfg.type === "gsheet" ? (rawRes && rawRes.data) : rawRes;
         if (data && Array.isArray(data.members)) {
           data.tasks = Array.isArray(data.tasks) ? data.tasks : [];
+          data.events = Array.isArray(data.events) ? data.events : [];
           normalizeTasks(data.tasks);
           const json = JSON.stringify(data);
           if (json !== lastRemoteJson && !syncTimer && !isSaving) {
+            const prev = state;
             lastRemoteJson = json;
             state = data;
             localStorage.setItem(STORAGE_KEY, json);
+            detectChangesAndNotify(prev, state, !hasRemoteSyncedOnce);
+            hasRemoteSyncedOnce = true;
             renderAll();
             checkPinGate();
+          } else {
+            hasRemoteSyncedOnce = true;
           }
           setSyncStatus("live", `Đồng bộ ${cfg.label} ✓`);
         } else if (initial) {
-          // Remote is empty on first run: push current local state up to Sheet/Firebase
+          hasRemoteSyncedOnce = true;
           persist();
         }
       } catch (err) {
@@ -1564,7 +2632,14 @@
       }
     }
 
-    /* --- Theme & PIN --- */
+    // Immediate sync when returning to the iOS PWA from background
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        pullRemote(false);
+      }
+    });
+
+    /* --- Theme & PIN (Remember unlocked PIN on iOS Home Screen) --- */
     function applyTheme() {
       const root = document.documentElement;
       if (localCfg.theme === "light" || localCfg.theme === "dark") {
@@ -1576,8 +2651,9 @@
 
     function checkPinGate() {
       const gate = document.getElementById("pinGate");
-      document.getElementById("pinTitle").textContent = state.title || "Nhiệm vụ của Hiếu";
-      if (state.pin && sessionStorage.getItem(PIN_SESSION_KEY) !== state.pin) {
+      document.getElementById("pinTitle").textContent = state.title || "Công Việc TMDT";
+      const unlockedPin = localStorage.getItem(PIN_LOCAL_KEY) || sessionStorage.getItem("tmdt_kanban_pin_ok");
+      if (state.pin && unlockedPin !== state.pin) {
         gate.classList.add("open");
         setTimeout(() => document.getElementById("pinInput").focus(), 50);
       } else {
@@ -1617,11 +2693,133 @@
       return activeDay === "all" ? wk : wk.filter(t => t.assignedDate === activeDay);
     }
 
+    function focusTaskById(taskId) {
+      const t = state.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      if (t.assignedDate) {
+        activeMonday = getMonday(parseISO(t.assignedDate));
+        activeDay = "all";
+      }
+      activeMember = "all";
+      activeMobCol = "all";
+      setMobileTab("board");
+      document.getElementById("notifView").classList.remove("open");
+      renderAll();
+      setTimeout(() => {
+        const card = document.querySelector(`.card[data-id="${CSS.escape(taskId)}"]`);
+        if (card) {
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+          card.classList.add("highlight");
+          setTimeout(() => card.classList.remove("highlight"), 2400);
+        }
+      }, 120);
+    }
+
+    /* --- Mobile Tab Switching --- */
+    function setMobileTab(tab) {
+      if (tab === "settings") {
+        openSettings();
+        return;
+      }
+      activeMobTab = tab;
+      document.body.setAttribute("data-mob-tab", tab);
+      document.querySelectorAll("#iosTabBar .tbar-btn").forEach(btn => {
+        btn.classList.toggle("on", btn.dataset.tab === tab);
+      });
+      if (tab === "add") {
+        setTimeout(() => document.getElementById("nt").focus(), 120);
+      } else if (tab === "notif") {
+        renderNotifications();
+        renderPushStatus();
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
     /* --- Rendering --- */
     function renderHeader() {
-      const title = state.title || "Nhiệm vụ của Hiếu";
+      const title = state.title || "Công Việc TMDT";
       document.title = title;
       document.getElementById("boardTitle").textContent = title;
+
+      const meAv = document.getElementById("meAv");
+      const meTxt = document.getElementById("meTxt");
+      if (localCfg.me) {
+        const m = memberObj(localCfg.me);
+        meAv.textContent = initialLetter(m.name);
+        meAv.style.background = m.color;
+        meTxt.textContent = m.name;
+      } else {
+        meAv.textContent = "?";
+        meAv.style.background = "#566274";
+        meTxt.textContent = "Chọn tên bạn";
+      }
+
+      // Show onboarding identity selector if user hasn't picked who they are yet
+      const idPrompt = document.getElementById("idPrompt");
+      if (!localCfg.me && !localCfg.idPromptDismissed && state.members.length > 0) {
+        idPrompt.classList.add("show");
+        const box = document.getElementById("idPromptChips");
+        box.innerHTML = state.members.map(m => `
+          <button type="button" class="chip" data-pick-me="${esc(m.name)}">
+            <span class="av" style="background:${esc(m.color)}">${esc(initialLetter(m.name))}</span>
+            <span>${esc(m.name)}</span>
+          </button>
+        `).join("");
+        box.querySelectorAll("[data-pick-me]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            localCfg.me = btn.dataset.pickMe;
+            saveLocalCfg();
+            idPrompt.classList.remove("show");
+            renderHeader();
+            renderPushStatus();
+            showNote(`Xin chào ${localCfg.me}! Bạn sẽ nhận thông báo khi việc của bạn thay đổi.`, true);
+          });
+        });
+      } else {
+        idPrompt.classList.remove("show");
+      }
+
+      // Show iOS install banner if on iOS Safari browser (not installed yet)
+      const banner = document.getElementById("iosInstallBanner");
+      if (isIOS() && !isStandalone() && !localCfg.iosBannerDismissed) {
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
+    }
+
+    function renderNotifications() {
+      const el = document.getElementById("notifList");
+      if (!el) return;
+      if (localNotifs.length === 0) {
+        el.innerHTML = `<div class="empty-col">Chưa có thông báo mới.<br/>Khi đồng đội giao việc cho bạn hoặc đổi trạng thái công việc, thông báo sẽ hiện ngay tại đây.</div>`;
+        return;
+      }
+      el.innerHTML = localNotifs.map(n => `
+        <div class="notif-item${n.read ? "" : " unread"}" data-nid="${esc(n.id)}" data-tid="${esc(n.taskId || "")}">
+          <div class="notif-ico">${esc(n.icon || "🔔")}</div>
+          <div class="notif-body">
+            <div class="notif-title">${esc(n.title)}</div>
+            <div class="notif-sub">${esc(n.body)}</div>
+          </div>
+          <div class="notif-time">${esc(fmtRelative(n.ts))}</div>
+        </div>
+      `).join("");
+
+      el.querySelectorAll(".notif-item").forEach(item => {
+        item.addEventListener("click", () => {
+          const nid = item.dataset.nid;
+          const tid = item.dataset.tid;
+          const found = localNotifs.find(x => x.id === nid);
+          if (found && !found.read) {
+            found.read = true;
+            saveLocalNotifs();
+            updateAppBadge();
+            renderNotifications();
+          }
+          if (tid) focusTaskById(tid);
+        });
+      });
     }
 
     function renderAssigneePicker(containerId, selectedSet, onToggle) {
@@ -1690,7 +2888,6 @@
       const remaining = total - done;
       const pct = total ? Math.round((done / total) * 100) : 0;
 
-      // SVG Donut math (r=40 => circumference ≈ 251.327)
       const r = 40;
       const c = 2 * Math.PI * r;
       const doneLen = total ? (done / total) * c : 0;
@@ -1782,6 +2979,59 @@
       });
     }
 
+    function attachSwipeHandlers(board) {
+      board.querySelectorAll(".card").forEach(card => {
+        let startX = 0, startY = 0, dx = 0, tracking = false;
+        card.addEventListener("touchstart", e => {
+          if (e.touches.length !== 1) return;
+          if (e.target.closest("button, input, select")) return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          dx = 0;
+          tracking = true;
+          card.classList.add("swiping");
+        }, { passive: true });
+
+        card.addEventListener("touchmove", e => {
+          if (!tracking) return;
+          const cx = e.touches[0].clientX - startX;
+          const cy = e.touches[0].clientY - startY;
+          if (Math.abs(cy) > Math.abs(cx) && Math.abs(cx) < 18) {
+            tracking = false;
+            card.classList.remove("swiping");
+            card.style.transform = "";
+            return;
+          }
+          if (Math.abs(cx) > 12) {
+            dx = Math.max(-110, Math.min(110, cx));
+            card.style.transform = `translateX(${dx}px)`;
+          }
+        }, { passive: true });
+
+        const finishSwipe = () => {
+          if (!tracking) return;
+          tracking = false;
+          card.classList.remove("swiping");
+          card.style.transform = "";
+          const id = card.dataset.id;
+          const curStatus = card.dataset.status;
+          const colMeta = COLS.find(c => c.id === curStatus);
+          if (!colMeta) return;
+          if (dx > 68 && colMeta.next) {
+            moveTask(id, colMeta.next);
+            showNote(`Đã chuyển sang "${STATUS_LABEL[colMeta.next]}"`, true);
+          } else if (dx < -68 && colMeta.prev) {
+            moveTask(id, colMeta.prev);
+            showNote(`Đã chuyển về "${STATUS_LABEL[colMeta.prev]}"`, true);
+          }
+          dx = 0;
+        };
+
+        card.addEventListener("touchend", finishSwipe);
+        card.addEventListener("touchcancel", finishSwipe);
+      });
+    }
+
     function renderBoard() {
       const scoped = tasksInActiveScope().filter(t => {
         if (activeMember === "all") return true;
@@ -1789,7 +3039,25 @@
       });
       const today = todayISO();
 
-      const boardHtml = COLS.map(col => {
+      // Update mobile segmented counts
+      const cTodo = scoped.filter(t => t.status === "todo").length;
+      const cDoing = scoped.filter(t => t.status === "doing").length;
+      const cDone = scoped.filter(t => t.status === "done").length;
+      document.querySelectorAll("#mobSeg button").forEach(btn => {
+        const mc = btn.dataset.mcol;
+        btn.classList.toggle("on", mc === activeMobCol);
+        if (mc === "all") btn.textContent = `Tất cả (${scoped.length})`;
+        if (mc === "todo") btn.textContent = `Cần làm (${cTodo})`;
+        if (mc === "doing") btn.textContent = `Đang làm (${cDoing})`;
+        if (mc === "done") btn.textContent = `Xong (${cDone})`;
+      });
+
+      const isMobile = window.matchMedia("(max-width: 860px)").matches;
+      const visibleCols = (isMobile && activeMobCol !== "all")
+        ? COLS.filter(c => c.id === activeMobCol)
+        : COLS;
+
+      const boardHtml = visibleCols.map(col => {
         const list = scoped
           .filter(t => t.status === col.id)
           .sort((a, b) => {
@@ -1847,7 +3115,7 @@
                 </div>`;
               }
 
-              return `<article class="card ${col.id}" draggable="${isInl ? "false" : "true"}" data-id="${esc(t.id)}">
+              return `<article class="card ${col.id}" draggable="${isInl ? "false" : "true"}" data-id="${esc(t.id)}" data-status="${col.id}">
                 <div class="card-top">
                   <div class="card-title">${esc(t.title)}</div>
                   <button type="button" class="btn sm" data-edit="${esc(t.id)}">${isInl ? "Xong" : "Sửa"}</button>
@@ -1879,13 +3147,13 @@
       const board = document.getElementById("board");
       board.innerHTML = boardHtml;
 
-      // Wire card events
       board.querySelectorAll("[data-move]").forEach(btn => {
         btn.addEventListener("click", () => moveTask(btn.dataset.move, btn.dataset.next));
       });
       board.querySelectorAll("[data-del]").forEach(btn => {
         btn.addEventListener("click", () => deleteTask(btn.dataset.del));
       });
+
       const commitInlineDates = cardId => {
         const t = state.tasks.find(x => x.id === cardId);
         if (!t) return false;
@@ -1914,7 +3182,11 @@
         btn.addEventListener("click", () => {
           const id = btn.dataset.edit;
           if (inlineEditId === id) {
-            if (commitInlineDates(id)) persist();
+            if (commitInlineDates(id)) {
+              const t = state.tasks.find(x => x.id === id);
+              if (t) recordEvent({ type: "edit", taskId: t.id, taskTitle: t.title, assignees: t.assignees || [] });
+              persist();
+            }
             inlineEditId = null;
             renderAll();
           } else {
@@ -1924,6 +3196,7 @@
           }
         });
       });
+
       board.querySelectorAll("[data-tg]").forEach(btn => {
         btn.addEventListener("click", () => {
           const t = state.tasks.find(x => x.id === btn.dataset.tg);
@@ -1933,24 +3206,32 @@
           const m = btn.dataset.m;
           const idx = t.assignees.indexOf(m);
           if (idx >= 0) t.assignees.splice(idx, 1);
-          else t.assignees.push(m);
+          else {
+            t.assignees.push(m);
+            recordEvent({ type: "assign", taskId: t.id, taskTitle: t.title, assignees: [m], deadline: t.deadline || "" });
+          }
           persist();
           renderAll();
         });
       });
+
       board.querySelectorAll("[data-qdl]").forEach(btn => {
         btn.addEventListener("click", () => {
           const t = state.tasks.find(x => x.id === btn.dataset.id);
           if (!t) return;
           const mode = btn.dataset.qdl;
           t.deadline = mode === "clear" ? "" : toISO(addDays(new Date(), Number(mode)));
+          recordEvent({ type: "edit", taskId: t.id, taskTitle: t.title, assignees: t.assignees || [] });
           persist();
           renderAll();
         });
       });
+
       board.querySelectorAll("[data-ind]").forEach(inp => {
         const applyField = () => {
           if (commitInlineDates(inp.dataset.id)) {
+            const t = state.tasks.find(x => x.id === inp.dataset.id);
+            if (t) recordEvent({ type: "edit", taskId: t.id, taskTitle: t.title, assignees: t.assignees || [] });
             persist();
             renderAll();
           }
@@ -1964,7 +3245,7 @@
         });
       });
 
-      // Drag and drop
+      // Desktop Drag & Drop
       board.querySelectorAll(".card[draggable]").forEach(card => {
         card.addEventListener("dragstart", e => {
           draggedId = card.dataset.id;
@@ -1992,6 +3273,9 @@
           if (draggedId) moveTask(draggedId, col.dataset.s);
         });
       });
+
+      // iOS Touch Swipe-to-Move
+      attachSwipeHandlers(board);
     }
 
     function renderEditSelector() {
@@ -2016,12 +3300,16 @@
       renderMemberFilter();
       renderBoard();
       renderEditSelector();
+      renderNotifications();
+      renderPushStatus();
+      updateAppBadge();
     }
 
     /* --- Task Mutations --- */
     function moveTask(id, nextStatus) {
       const t = state.tasks.find(x => x.id === id);
       if (!t || t.status === nextStatus) return;
+      const oldStatus = t.status;
       t.status = nextStatus;
       const now = Date.now();
       if (nextStatus === "doing") {
@@ -2033,6 +3321,14 @@
       } else if (nextStatus === "todo") {
         t.doneAt = null;
       }
+      recordEvent({
+        type: "status",
+        taskId: t.id,
+        taskTitle: t.title,
+        assignees: t.assignees || [],
+        fromStatus: oldStatus,
+        toStatus: nextStatus
+      });
       persist();
       renderAll();
     }
@@ -2057,7 +3353,6 @@
       const dates = weekDates();
       const wkTasks = tasksInWeek();
       const today = todayISO();
-      const statusLabel = { todo: "Cần làm", doing: "Đang làm", done: "Hoàn thành" };
 
       const lines = [];
       lines.push(["BÁO CÁO CÔNG VIỆC TUẦN", `${fmtDM(dates[0])} - ${fmtDM(dates[6])}`].map(csvCell).join(","));
@@ -2078,12 +3373,8 @@
       const doneAll = wkTasks.filter(t => t.status === "done").length;
       const overAll = wkTasks.filter(t => t.deadline && t.status !== "done" && t.deadline < today).length;
       lines.push([
-        "TỔNG CẢ NHÓM",
-        totAll,
-        doneAll,
-        totAll - doneAll,
-        totAll ? `${Math.round((doneAll / totAll) * 100)}%` : "0%",
-        overAll
+        "TỔNG CẢ NHÓM", totAll, doneAll, totAll - doneAll,
+        totAll ? `${Math.round((doneAll / totAll) * 100)}%` : "0%", overAll
       ].map(csvCell).join(","));
 
       lines.push("");
@@ -2097,7 +3388,7 @@
           t.title,
           PRIORITIES[t.priority]?.label || t.priority,
           t.deadline || "",
-          statusLabel[t.status] || t.status
+          STATUS_LABEL[t.status] || t.status
         ].map(csvCell).join(","));
       });
 
@@ -2137,20 +3428,79 @@
           renderAll();
         });
       });
+
+      // Populate "Who am I?" dropdown
+      const setMe = document.getElementById("setMe");
+      setMe.innerHTML = `<option value="">-- Chọn tên của bạn --</option>` +
+        state.members.map(m => `<option value="${esc(m.name)}">${esc(m.name)}</option>`).join("");
+      setMe.value = localCfg.me || "";
     }
 
     function openSettings() {
       document.getElementById("setTitle").value = state.title || "";
       document.getElementById("setTheme").value = localCfg.theme || "auto";
+      document.getElementById("setNotifyMode").value = localCfg.notifyMode || "mine";
+      document.getElementById("pushWorkerUrl").value = localCfg.pushWorkerUrl || "";
+      document.getElementById("pushSecret").value = localCfg.pushSecret || "";
       document.getElementById("fbUrl").value = (localCfg.syncUrl && localCfg.syncUrl !== "OFF") ? localCfg.syncUrl : "";
       document.getElementById("setPin").value = state.pin || "";
       renderSettingsMembers();
+      renderPushStatus();
       document.getElementById("settingsModal").classList.add("open");
     }
 
-    /* --- Init Events --- */
+    /* --- Wire Events --- */
     document.getElementById("nday").value = todayISO();
 
+    // Mobile Bottom Tab Bar
+    document.querySelectorAll("#iosTabBar .tbar-btn").forEach(btn => {
+      btn.addEventListener("click", () => setMobileTab(btn.dataset.tab));
+    });
+
+    // Mobile Segmented Column Switcher
+    document.querySelectorAll("#mobSeg button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeMobCol = btn.dataset.mcol;
+        renderBoard();
+      });
+    });
+
+    window.addEventListener("resize", () => renderBoard());
+
+    // Header & Banner buttons
+    document.getElementById("meBtn").addEventListener("click", openSettings);
+    document.getElementById("dismissIosBanner").addEventListener("click", () => {
+      localCfg.iosBannerDismissed = true;
+      saveLocalCfg();
+      document.getElementById("iosInstallBanner").classList.remove("show");
+    });
+    document.getElementById("closeIdPrompt").addEventListener("click", () => {
+      localCfg.idPromptDismissed = true;
+      saveLocalCfg();
+      document.getElementById("idPrompt").classList.remove("show");
+    });
+
+    // Desktop Notifications toggle
+    document.getElementById("notifDeskBtn").addEventListener("click", () => {
+      document.getElementById("notifView").classList.toggle("open");
+      renderNotifications();
+      renderPushStatus();
+    });
+    document.getElementById("closeNotifDesk").addEventListener("click", () => {
+      document.getElementById("notifView").classList.remove("open");
+    });
+    document.getElementById("quickPushBtn").addEventListener("click", () => {
+      if (!localCfg.me) openSettings();
+      else enablePushSubscription();
+    });
+    document.getElementById("markAllReadBtn").addEventListener("click", () => {
+      localNotifs.forEach(n => { n.read = true; });
+      saveLocalNotifs();
+      updateAppBadge();
+      renderNotifications();
+    });
+
+    // Create task
     document.getElementById("f").addEventListener("submit", e => {
       e.preventDefault();
       const title = document.getElementById("nt").value.trim();
@@ -2171,11 +3521,17 @@
         doneAt: null
       };
       state.tasks.unshift(newTask);
+      recordEvent({
+        type: "assign",
+        taskId: newTask.id,
+        taskTitle: newTask.title,
+        assignees: newTask.assignees,
+        deadline: newTask.deadline
+      });
       document.getElementById("nt").value = "";
       document.getElementById("nd").value = "";
       selectedAssignees.clear();
 
-      // Jump view to task's week if needed
       const taskMon = getMonday(parseISO(assignedDate));
       if (toISO(taskMon) !== toISO(activeMonday)) {
         activeMonday = taskMon;
@@ -2184,6 +3540,10 @@
 
       persist();
       renderAll();
+      showNote("Đã thêm công việc mới!", true);
+      if (window.matchMedia("(max-width: 860px)").matches) {
+        setMobileTab("board");
+      }
     });
 
     // Week navigation
@@ -2245,6 +3605,7 @@
       const rawEdu = document.getElementById("edu").value;
       t.deadline = rawEdu ? sanitizeISO(rawEdu, t.assignedDate) : "";
       t.assignees = Array.from(editAssignees);
+      recordEvent({ type: "edit", taskId: t.id, taskTitle: t.title, assignees: t.assignees });
       persist();
       renderAll();
       showNote("Đã lưu thay đổi công việc.", true);
@@ -2258,8 +3619,21 @@
       if (e.target === settingsModal) settingsModal.classList.remove("open");
     });
 
+    document.getElementById("saveMeBtn").addEventListener("click", () => {
+      localCfg.me = document.getElementById("setMe").value;
+      localCfg.notifyMode = document.getElementById("setNotifyMode").value;
+      saveLocalCfg();
+      renderHeader();
+      renderPushStatus();
+      showNote(localCfg.me ? `Đã lưu danh tính: ${localCfg.me}.` : "Đã xóa danh tính.", true);
+    });
+
+    document.getElementById("enablePushBtn").addEventListener("click", enablePushSubscription);
+    document.getElementById("testPushBtn").addEventListener("click", sendTestNotification);
+    document.getElementById("disablePushBtn").addEventListener("click", disablePushSubscription);
+
     document.getElementById("saveGeneral").addEventListener("click", () => {
-      state.title = document.getElementById("setTitle").value.trim() || "Nhiệm vụ của Hiếu";
+      state.title = document.getElementById("setTitle").value.trim() || "Công Việc TMDT";
       localCfg.theme = document.getElementById("setTheme").value;
       saveLocalCfg();
       applyTheme();
@@ -2300,7 +3674,7 @@
     document.getElementById("saveFb").addEventListener("click", () => {
       const raw = document.getElementById("fbUrl").value.trim();
       if (!raw || (!isAppsScriptUrl(raw) && !isFirebaseUrl(raw))) {
-        alert("Vui lòng nhập đúng URL Google Apps Script (đuôi /exec) hoặc Firebase Realtime Database (.firebaseio.com / .firebasedatabase.app).");
+        alert("Vui lòng nhập đúng URL Google Apps Script (đuôi /exec) hoặc Firebase Realtime Database.");
         return;
       }
       localCfg.syncUrl = raw;
@@ -2320,10 +3694,17 @@
     document.getElementById("savePin").addEventListener("click", () => {
       const pin = document.getElementById("setPin").value.trim();
       state.pin = pin;
-      if (pin) sessionStorage.setItem(PIN_SESSION_KEY, pin);
-      else sessionStorage.removeItem(PIN_SESSION_KEY);
+      if (pin) localStorage.setItem(PIN_LOCAL_KEY, pin);
+      else localStorage.removeItem(PIN_LOCAL_KEY);
       persist();
       showNote(pin ? "Đã bật mã PIN bảo vệ." : "Đã tắt mã PIN bảo vệ.", true);
+    });
+
+    document.getElementById("lockNowBtn").addEventListener("click", () => {
+      localStorage.removeItem(PIN_LOCAL_KEY);
+      sessionStorage.removeItem("tmdt_kanban_pin_ok");
+      settingsModal.classList.remove("open");
+      checkPinGate();
     });
 
     document.getElementById("expJson").addEventListener("click", () => {
@@ -2347,6 +3728,7 @@
           throw new Error("Cấu trúc file không hợp lệ");
         }
         state = parsed;
+        if (!Array.isArray(state.events)) state.events = [];
         persist();
         renderSettingsMembers();
         renderAll();
@@ -2362,7 +3744,7 @@
       e.preventDefault();
       const val = document.getElementById("pinInput").value.trim();
       if (val === state.pin) {
-        sessionStorage.setItem(PIN_SESSION_KEY, val);
+        localStorage.setItem(PIN_LOCAL_KEY, val);
         document.getElementById("pinErr").textContent = "";
         document.getElementById("pinInput").value = "";
         document.getElementById("pinGate").classList.remove("open");
@@ -2371,11 +3753,31 @@
       }
     });
 
+    /* --- Register Service Worker & Handle Notification Deep-Link --- */
+    async function initServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      try {
+        swReg = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+        navigator.serviceWorker.addEventListener("message", ev => {
+          if (ev.data && ev.data.type === "FOCUS_TASK" && ev.data.taskId) {
+            focusTaskById(ev.data.taskId);
+          }
+        });
+      } catch {}
+    }
+
     /* --- Boot --- */
     applyTheme();
     renderAll();
     checkPinGate();
     startPolling();
+    initServiceWorker();
+
+    // Check URL ?task=<id> deep-link from tapped iOS push notification
+    const urlTask = new URLSearchParams(location.search).get("task");
+    if (urlTask) {
+      setTimeout(() => focusTaskById(urlTask), 600);
+    }
   })();
   </script>
 </body>
